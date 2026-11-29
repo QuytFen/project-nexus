@@ -1,10 +1,17 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service';
+import {
+  DEFAULT_PLATFORM_SETTINGS,
+  PlatformSettingsService,
+} from '../../../core/settings/platform-settings.service';
 import { Prisma, ReservationStatus } from '@prisma/client';
 
 @Injectable()
 export class InventoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly settings?: PlatformSettingsService,
+  ) {}
 
   /** Caller holds the order row lock; RELEASED reservations cannot be restocked twice. */
   async restoreCommitted(
@@ -52,8 +59,8 @@ export class InventoryService {
       update: {},
       create: {
         code: 'WH_001',
-        name: 'Sổ tồn kho mặc định NEXUS',
-        address: 'Kho logic; địa điểm lấy hàng thực tế theo pickup point của từng Seller',
+        name: 'NEXUS Default Inventory Ledger',
+        address: 'Logical warehouse; physical pickup address follows each Seller pickup point',
       },
     });
   }
@@ -149,7 +156,7 @@ export class InventoryService {
 
       if (adjusted.count !== 1) {
         throw new BadRequestException(
-          `Không thể giảm tồn kho xuống ${newQuantity}: số lượng chênh lệch đang được giữ cho đơn hàng chưa hoàn tất.`,
+          `Cannot reduce stock to ${newQuantity}: the difference is currently reserved for uncompleted orders.`,
         );
       }
 
@@ -201,7 +208,7 @@ export class InventoryService {
     orderId: string,
   ) {
     if (quantity <= 0) {
-      throw new BadRequestException('Số lượng đặt hàng phải lớn hơn 0');
+      throw new BadRequestException('Order quantity must be greater than 0.');
     }
 
     let inventory = await tx.inventory.findFirst({
@@ -242,11 +249,19 @@ export class InventoryService {
         select: { availableQty: true },
       });
       throw new BadRequestException(
-        `Số lượng tồn kho không đủ (còn ${current?.availableQty ?? 0}, yêu cầu ${quantity})`,
+        `Insufficient stock (${current?.availableQty ?? 0} remaining, ${quantity} requested)`,
       );
     }
 
     const updated = await tx.inventory.findUniqueOrThrow({ where: { id: inventory.id } });
+
+    const configuredTimeout = await this.settings?.get('inventoryReservationTimeout');
+    const timeoutMinutes =
+      typeof configuredTimeout === 'number' &&
+      Number.isFinite(configuredTimeout) &&
+      configuredTimeout > 0
+        ? configuredTimeout
+        : DEFAULT_PLATFORM_SETTINGS.inventoryReservationTimeout;
 
     await tx.inventoryReservation.create({
       data: {
@@ -254,7 +269,7 @@ export class InventoryService {
         quantity,
         referenceId: orderId,
         status: ReservationStatus.PENDING,
-        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        expiresAt: new Date(Date.now() + timeoutMinutes * 60 * 1000),
       },
     });
 
@@ -309,8 +324,8 @@ export class InventoryService {
   }
 
   /**
-   * Hoàn trả tồn kho khi đơn hàng bị hủy hoặc thanh toán thất bại
-   * Tăng availableQty, giảm reservedQty, chuyển trạng thái đặt chỗ sang RELEASED
+   * Restores inventory when an order is cancelled or payment fails:
+   * increments availableQty, decrements reservedQty, and marks reservation status as RELEASED.
    */
   async releaseReservation(tx: Prisma.TransactionClient, orderId: string) {
     const reservations = await tx.inventoryReservation.findMany({

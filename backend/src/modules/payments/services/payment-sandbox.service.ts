@@ -38,7 +38,9 @@ export class PaymentSandboxService {
   createPaymentLink(paymentData: CreatePaymentLinkRequest): CreatePaymentLinkResponse {
     const baseUrl = resolveAppPublicUrl({
       APP_PUBLIC_URL: this.configService.get<string>('APP_PUBLIC_URL'),
+      APP_ENV: this.configService.get<string>('APP_ENV') ?? process.env.APP_ENV,
       NODE_ENV: this.configService.get<string>('NODE_ENV') ?? process.env.NODE_ENV,
+      PORT: this.configService.get<number | string>('PORT') ?? process.env.PORT,
       PORT_BACKEND: this.configService.get<number | string>('PORT_BACKEND'),
     });
     const paymentLinkId = this.linkId(paymentData.orderCode);
@@ -72,7 +74,7 @@ export class PaymentSandboxService {
   verifyWebhook(webhookBody: Webhook): WebhookData {
     const data = webhookBody?.data;
     if (!data || typeof data.orderCode !== 'number') {
-      throw new BadRequestException('Webhook sandbox thiếu dữ liệu orderCode.');
+      throw new BadRequestException('Sandbox webhook is missing orderCode.');
     }
     this.logger.warn(
       `[payment:sandbox] accepting unsigned webhook for orderCode=${data.orderCode}`,

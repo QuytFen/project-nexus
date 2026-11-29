@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AppErrorCode } from '@nexus/contracts';
 import * as crypto from 'crypto';
 import type { Request } from 'express';
 import { fromBuffer } from 'file-type';
@@ -63,16 +64,18 @@ export class MediaService {
     const isImage = REVIEW_IMAGE_EXTENSIONS.has(ext);
     const isVideo = REVIEW_VIDEO_EXTENSIONS.has(ext);
     if (!isImage && !isVideo) {
-      throw new BadRequestException(
-        `Định dạng file không được hỗ trợ (${ext}). Review chỉ hỗ trợ ảnh (PNG, JPG, WEBP) và video (MP4, MOV).`,
-      );
+      throw new BadRequestException({
+        message: `Unsupported file format (${ext}). Reviews only support images (PNG, JPG, WEBP) and videos (MP4, MOV).`,
+        errorCode: AppErrorCode.UNSUPPORTED_MEDIA_TYPE,
+      });
     }
     const limitBytes = isImage ? MAX_REVIEW_IMAGE_FILE_SIZE : MAX_REVIEW_VIDEO_FILE_SIZE;
     if (file.size > limitBytes) {
       const maxMb = isImage ? 5 : 50;
-      throw new BadRequestException(
-        `Kích thước ${isImage ? 'ảnh' : 'video'} vượt quá giới hạn cho phép (tối đa ${maxMb}MB).`,
-      );
+      throw new BadRequestException({
+        message: `${isImage ? 'Image' : 'Video'} size exceeds the allowed limit (max ${maxMb}MB).`,
+        errorCode: AppErrorCode.FILE_TOO_LARGE,
+      });
     }
   }
 
@@ -80,9 +83,10 @@ export class MediaService {
     const baseName = path.basename((originalname ?? '').trim());
     const rawExt = path.extname(baseName).toLowerCase();
     if (baseName.startsWith('.') && !rawExt) {
-      throw new BadRequestException(
-        `Định dạng file không được hỗ trợ (${baseName}). Vui lòng tải lên file hợp lệ.`,
-      );
+      throw new BadRequestException({
+        message: `Unsupported file format (${baseName}). Please upload a valid file.`,
+        errorCode: AppErrorCode.UNSUPPORTED_MEDIA_TYPE,
+      });
     }
     return rawExt || '.png';
   }
@@ -92,7 +96,10 @@ export class MediaService {
     options: MediaUploadOptions,
   ): asserts file is Express.Multer.File {
     if (!file || !file.buffer) {
-      throw new BadRequestException('Vui lòng chọn file hình ảnh hợp lệ để tải lên.');
+      throw new BadRequestException({
+        message: 'Please select a valid image file to upload.',
+        errorCode: AppErrorCode.BAD_REQUEST,
+      });
     }
 
     const ext = this.resolveUploadExtension(file.originalname);
@@ -104,19 +111,21 @@ export class MediaService {
     const maxFileSize = options.allowVideo ? MAX_REVIEW_VIDEO_FILE_SIZE : MAX_FILE_SIZE;
     if (file.size > maxFileSize) {
       const maxMb = options.allowVideo ? 50 : 25;
-      throw new BadRequestException(
-        `Kích thước file vượt quá giới hạn cho phép (tối đa ${maxMb}MB).`,
-      );
+      throw new BadRequestException({
+        message: `File size exceeds the allowed limit (max ${maxMb}MB).`,
+        errorCode: AppErrorCode.FILE_TOO_LARGE,
+      });
     }
 
     const allowedExtensions = options.allowVideo ? ALLOWED_REVIEW_EXTENSIONS : ALLOWED_EXTENSIONS;
     if (!allowedExtensions.has(ext)) {
       const supported = options.allowVideo
-        ? 'hình ảnh hoặc video (JPG, PNG, WEBP, GIF, BMP, TIFF, MP4, WEBM, MOV)'
-        : 'hình ảnh (JPG, PNG, WEBP, GIF, BMP, TIFF)';
-      throw new BadRequestException(
-        `Định dạng file không được hỗ trợ (${ext}). Vui lòng tải lên file ${supported}.`,
-      );
+        ? 'image or video (JPG, PNG, WEBP, GIF, BMP, TIFF, MP4, WEBM, MOV)'
+        : 'image (JPG, PNG, WEBP, GIF, BMP, TIFF)';
+      throw new BadRequestException({
+        message: `Unsupported file format (${ext}). Please upload a ${supported} file.`,
+        errorCode: AppErrorCode.UNSUPPORTED_MEDIA_TYPE,
+      });
     }
   }
 
@@ -129,9 +138,10 @@ export class MediaService {
       detected = undefined;
     }
     if (!expectedMimes || !detected || !expectedMimes.includes(detected.mime)) {
-      throw new BadRequestException(
-        `Nội dung file không khớp với định dạng ${ext}. Vui lòng tải lên file hợp lệ.`,
-      );
+      throw new BadRequestException({
+        message: `File content does not match the ${ext} format. Please upload a valid file.`,
+        errorCode: AppErrorCode.UNSUPPORTED_MEDIA_TYPE,
+      });
     }
   }
 
@@ -142,7 +152,9 @@ export class MediaService {
   ): { url: string; publicId: string } {
     const appPublicUrl = resolveAppPublicUrl({
       APP_PUBLIC_URL: this.configService.get<string>('APP_PUBLIC_URL'),
+      APP_ENV: this.configService.get<string>('APP_ENV') ?? process.env.APP_ENV,
       NODE_ENV: this.configService.get<string>('NODE_ENV') ?? process.env.NODE_ENV,
+      PORT: this.configService.get<number | string>('PORT') ?? process.env.PORT,
       PORT_BACKEND: this.configService.get<number | string>('PORT_BACKEND'),
     });
 
@@ -153,10 +165,10 @@ export class MediaService {
 
     try {
       fs.writeFileSync(localFilePath, file.buffer);
-      this.logger.log(`Đã lưu file thành công tại server: ${localFilePath} (${file.size} bytes)`);
+      this.logger.log(`Saved file successfully on server: ${localFilePath} (${file.size} bytes)`);
     } catch (writeErr) {
-      this.logger.error(`Lỗi khi ghi file vào ổ đĩa: ${writeErr}`);
-      throw new BadRequestException('Không thể lưu file lên máy chủ backend.');
+      this.logger.error(`Failed to write file to disk: ${writeErr}`);
+      throw new BadRequestException('Failed to save file on the backend server.');
     }
 
     return {
@@ -204,15 +216,15 @@ export class MediaService {
         if (!resolvedUrl || resolvedUrl.toLowerCase().startsWith('data:')) {
           throw new Error('Cloudinary returned an invalid media URL');
         }
-        this.logger.log(`Đã tải ảnh lên Cloudinary thành công: ${resolvedUrl}`);
+        this.logger.log(`Successfully uploaded image to Cloudinary: ${resolvedUrl}`);
         finalUrl = resolvedUrl;
         publicId = cloudRes.publicId || `cloud-${uniqueSuffix}`;
       } catch (err) {
         this.logger.error(
-          `Không thể upload lên Cloudinary (STORAGE_PROVIDER=cloudinary): ${err instanceof Error ? err.message : String(err)}`,
+          `Unable to upload to Cloudinary (STORAGE_PROVIDER=cloudinary): ${err instanceof Error ? err.message : String(err)}`,
         );
         throw new ServiceUnavailableException(
-          'Không thể tải file lên Cloudinary. Vui lòng thử lại sau.',
+          'Unable to upload file to Cloudinary. Please try again later.',
         );
       }
     }
@@ -242,7 +254,7 @@ export class MediaService {
     options: MediaUploadOptions = {},
   ): Promise<MultipleMediaUploadResponseDto> {
     if (!files || files.length === 0) {
-      throw new BadRequestException('Vui lòng chọn ít nhất một file hình ảnh để tải lên.');
+      throw new BadRequestException('Please select at least one image file to upload.');
     }
 
     const items = await Promise.all(files.map((file) => this.uploadMedia(file, req, options)));

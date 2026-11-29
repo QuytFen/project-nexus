@@ -1,7 +1,15 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
+import { AppErrorCode } from '@nexus/contracts';
 import { NotificationType, Role, SellerRequestStatus } from '@prisma/client';
 import { assertCleanContent } from '../../../core/moderation/content-moderation.util';
 import { notifyAllAdmins } from '../../../core/notifications/admin-notification.util';
+import { NotificationPublisher } from '../../../core/notifications/notification-publisher.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { SellerPickupService } from '../../fulfillment/services/seller-pickup.service';
 import { UpdateShopProfileInput } from '../dtos/update-shop-profile.dto';
@@ -22,6 +30,7 @@ export class ShopsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pickup: SellerPickupService,
+    @Optional() private readonly notifications?: NotificationPublisher,
   ) {}
   /**
    * Retrieves merchant shop profile, operating addresses, and reputation scores.
@@ -47,7 +56,10 @@ export class ShopsService {
     });
 
     if (!user) {
-      throw new NotFoundException('Không tìm thấy tài khoản người dùng.');
+      throw new NotFoundException({
+        message: 'User account not found.',
+        errorCode: AppErrorCode.NOT_FOUND,
+      });
     }
 
     const latestApproved = user.sellerUpgradeRequests[0];
@@ -120,34 +132,44 @@ export class ShopsService {
     });
 
     if (!user) {
-      throw new NotFoundException('Không tìm thấy tài khoản người dùng.');
+      throw new NotFoundException({
+        message: 'User account not found.',
+        errorCode: AppErrorCode.NOT_FOUND,
+      });
     }
 
     if (user.role !== Role.SELLER && user.role !== Role.ADMIN) {
-      throw new ForbiddenException(
-        'Chỉ tài khoản Người bán (Seller) mới có quyền chỉnh sửa thông tin gian hàng.',
-      );
+      throw new ForbiddenException({
+        message: 'Only Seller accounts have permission to edit shop information.',
+        errorCode: AppErrorCode.FORBIDDEN,
+      });
     }
 
     if (user.isShopSuspended) {
-      throw new ForbiddenException(
-        `Gian hàng của bạn hiện đang bị Admin đình chỉ hoạt động.${
-          user.suspensionReason ? ` Lý do: ${user.suspensionReason}` : ''
-        } Không thể chỉnh sửa hồ sơ.`,
-      );
+      throw new ForbiddenException({
+        message: `Your shop is currently suspended by Admin.${
+          user.suspensionReason ? ` Reason: ${user.suspensionReason}` : ''
+        } Cannot edit shop profile.`,
+        errorCode: AppErrorCode.SHOP_SUSPENDED,
+      });
     }
 
     if (dto.storeName) {
-      assertCleanContent(dto.storeName, 'Tên gian hàng');
+      assertCleanContent(dto.storeName, 'Shop name');
     }
     if (dto.storeDescription) {
-      assertCleanContent(dto.storeDescription, 'Mô tả gian hàng');
+      assertCleanContent(dto.storeDescription, 'Shop description');
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${sellerId} FOR UPDATE`;
       const current = await tx.user.findUniqueOrThrow({ where: { id: sellerId } });
-      if (current.isShopSuspended) throw new ForbiddenException('Shop đang bị đình chỉ.');
+      if (current.isShopSuspended) {
+        throw new ForbiddenException({
+          message: 'Shop is suspended.',
+          errorCode: AppErrorCode.SHOP_SUSPENDED,
+        });
+      }
       const latestApproved = await tx.sellerUpgradeRequest.findFirst({
         where: { userId: sellerId, status: SellerRequestStatus.APPROVED },
         orderBy: { updatedAt: 'desc' },
@@ -242,19 +264,23 @@ export class ShopsService {
       this.logger.warn(
         `GHN pickup sync pending for seller ${sellerId}; retry on next shipping request.`,
       );
-      await notifyAllAdmins(this.prisma, {
-        title: 'Điểm lấy hàng Seller chờ xác minh GHN',
-        content: `Gian hàng "${result.storeName}" vừa thay đổi thông tin lấy hàng và đang chờ xác minh GHN.`,
-        type: NotificationType.SYSTEM,
-        targetUrl: '/admin/stores',
-      });
+      await notifyAllAdmins(
+        this.prisma,
+        {
+          title: 'Seller pickup point awaiting GHN verification',
+          content: `Shop "${result.storeName}" updated its pickup details and is awaiting GHN verification.`,
+          type: NotificationType.SYSTEM,
+          targetUrl: '/admin/stores',
+        },
+        this.notifications,
+      );
     }
 
     this.logger.log(`Seller ${sellerId} updated shop profile: ${result.storeName}`);
 
     return {
       success: true,
-      message: 'Cập nhật thông tin gian hàng thành công!',
+      message: 'Shop profile updated successfully!',
       shippingSync,
       shop: {
         id: sellerId,

@@ -1,7 +1,7 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodQuery } from '@nexus/contracts/nest';
-import { Role } from '@nexus/types';
+import { ZodQuery, ZodParam } from '@nexus/contracts/nest';
+import { Role, UuidParamSchema } from '@nexus/contracts';
 import { JwtAuthGuard } from '../../../core/security/jwt-auth.guard';
 import { Roles } from '../../../core/security/roles.decorator';
 import { RolesGuard } from '../../../core/security/roles.guard';
@@ -17,7 +17,9 @@ export class AdminOrdersController {
   constructor(private readonly orders: AdminOrdersService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Admin & Nhân viên hỗ trợ tra cứu đơn toàn sàn, lọc và phân trang' })
+  @ApiOperation({
+    summary: 'List marketplace orders with filters and pagination (Admin & Support Staff)',
+  })
   list(
     @ZodQuery(QueryAdminOrdersSchema) query: QueryAdminOrdersInput,
   ): ReturnType<AdminOrdersService['list']> {
@@ -27,9 +29,9 @@ export class AdminOrdersController {
   @Get(':id')
   @ApiOperation({
     summary:
-      'Admin & Nhân viên hỗ trợ xem chi tiết đơn, thanh toán, vận chuyển, hậu mãi và lịch sử thao tác',
+      'Get order details including payment, shipping, after-sales, and action history (Admin & Support Staff)',
   })
-  detail(@Param('id') id: string): ReturnType<AdminOrdersService['detail']> {
+  detail(@ZodParam('id', UuidParamSchema) id: string): ReturnType<AdminOrdersService['detail']> {
     return this.orders.detail(id);
   }
 }

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { formatCurrency } from '../../i18n/formatters';
 import { Heart, Share2, CheckCircle2, AlertCircle, Layers } from 'lucide-react';
-import { BidStatus, AuctionStatus } from '@nexus/types';
+import { BidStatus, AuctionStatus } from '@nexus/contracts';
 import type {
   AuctionViewerMode,
   AuctionTabKey,
@@ -123,6 +123,13 @@ export const AuctionPage: React.FC = () => {
     if (lot) setCurrentPrice(Number(lot.currentHighestBid) || 0);
   }, [user, activeAuction, selectedLotIndex, resolveLeadingBidderLabel]);
 
+  const tRef = useRef(t);
+  tRef.current = t;
+  const languageRef = useRef(i18n.language);
+  languageRef.current = i18n.language;
+  const resolveLeadingBidderLabelRef = useRef(resolveLeadingBidderLabel);
+  resolveLeadingBidderLabelRef.current = resolveLeadingBidderLabel;
+
   useEffect(() => {
     let socketClient: ReturnType<typeof createAuctionSocket> | null = null;
     let isMounted = true;
@@ -167,7 +174,7 @@ export const AuctionPage: React.FC = () => {
             ? Number(firstLot?.currentHighestBid) || Number(auctionData.currentHighestBid) || 0
             : 0;
           setCurrentPrice(price);
-          setLeadingBidder(resolveLeadingBidderLabel(firstLot, auctionData));
+          setLeadingBidder(resolveLeadingBidderLabelRef.current(firstLot, auctionData));
           const isTimeOver = Boolean(
             auctionData.endTime && new Date(auctionData.endTime).getTime() <= Date.now(),
           );
@@ -209,6 +216,7 @@ export const AuctionPage: React.FC = () => {
             setShow3DShowcase(false);
           }
 
+          if (!isMounted) return;
           socketClient = createAuctionSocket(auctionData.id);
 
           socketClient.onAuctionStarted((payload) => {
@@ -226,7 +234,9 @@ export const AuctionPage: React.FC = () => {
                     }
                   : prev,
               );
-              setBidSuccessToast(t('page.auctionStartedToast', { title: payload.title }));
+              setBidSuccessToast(
+                tRef.current('page.auctionStartedToast', { title: payload.title }),
+              );
               if (auctionData.endTime) {
                 const remaining = Math.max(
                   0,
@@ -255,7 +265,7 @@ export const AuctionPage: React.FC = () => {
               (currentUser?.id && payload.bidderId === currentUser.id) ||
               (currentUser?.fullName && payload.bidderName === currentUser.fullName);
             setLeadingBidder(
-              isMe ? `${payload.bidderName} ${t('page.youSuffix')}` : payload.bidderName,
+              isMe ? `${payload.bidderName} ${tRef.current('page.youSuffix')}` : payload.bidderName,
             );
 
             setActiveAuction((prev) => {
@@ -311,7 +321,7 @@ export const AuctionPage: React.FC = () => {
               };
             });
             setBidSuccessToast(
-              t('page.antiSnipingExtendedToast', { seconds: payload.extendedBySeconds }),
+              tRef.current('page.antiSnipingExtendedToast', { seconds: payload.extendedBySeconds }),
             );
             setTimeout(() => setBidSuccessToast(null), 4000);
           });
@@ -340,17 +350,19 @@ export const AuctionPage: React.FC = () => {
                 id: a.id,
                 badge: {
                   text: isLive
-                    ? t('page.badgeLive')
+                    ? tRef.current('page.badgeLive')
                     : a.status === 'SCHEDULED'
-                      ? t('page.badgeUpcoming')
-                      : t('page.badgeEnded'),
+                      ? tRef.current('page.badgeUpcoming')
+                      : tRef.current('page.badgeEnded'),
                   type: isLive ? 'live' : a.status === 'SCHEDULED' ? 'upcoming' : 'buy-now',
                 },
-                brand: a.product?.category?.name || t('page.defaultBrand'),
+                brand: a.product?.category?.name || tRef.current('page.defaultBrand'),
                 title: a.title,
                 image: img,
-                priceLabel: isLive ? t('page.priceLabelCurrent') : t('page.priceLabelStart'),
-                price: formatCurrency(currentBid, i18n.language),
+                priceLabel: isLive
+                  ? tRef.current('page.priceLabelCurrent')
+                  : tRef.current('page.priceLabelStart'),
+                price: formatCurrency(currentBid, languageRef.current),
                 usdPrice: (() => {
                   if (currentBid <= 0) return '(≈ $0 USD)';
                   const rawUsd = currentBid / 24000;
@@ -370,12 +382,14 @@ export const AuctionPage: React.FC = () => {
                           }).format(Math.round(rawUsd));
                   return `(≈ $${formatted} USD)`;
                 })(),
-                statusLabel: isLive ? t('page.statusLabelLive') : t('page.statusLabelTime'),
+                statusLabel: isLive
+                  ? tRef.current('page.statusLabelLive')
+                  : tRef.current('page.statusLabelTime'),
                 statusVal: isLive
-                  ? t('page.statusLive')
+                  ? tRef.current('page.statusLive')
                   : a.status === 'SCHEDULED'
-                    ? t('page.statusUpcoming')
-                    : t('page.statusEnded'),
+                    ? tRef.current('page.statusUpcoming')
+                    : tRef.current('page.statusEnded'),
                 statusType: isLive ? 'blue' : 'green',
                 hasItems: aHasItems,
                 hasVideo: Boolean(a.videoUrl && a.videoUrl.trim().length > 0),
@@ -389,7 +403,7 @@ export const AuctionPage: React.FC = () => {
           setSimilarList([]);
         }
       } catch (err: unknown) {
-        console.error('Không thể tải phiên đấu giá từ database:', err);
+        console.error('Failed to load auction session:', err);
         if (isMounted) setActiveAuction(null);
       } finally {
         if (isMounted) setIsLoading(false);
@@ -402,7 +416,7 @@ export const AuctionPage: React.FC = () => {
       isMounted = false;
       socketClient?.disconnect();
     };
-  }, [id, resolveLeadingBidderLabel, upsertBidList, t, i18n.language]);
+  }, [id, upsertBidList]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -628,7 +642,7 @@ export const AuctionPage: React.FC = () => {
 
       <main className="max-w-7xl mx-auto px-4 py-5 pb-14">
         <div className="flex items-center justify-between mb-5 text-[13px] text-slate-500">
-          <nav className="flex items-center gap-2 flex-wrap" aria-label="Breadcrumb">
+          <nav className="flex items-center gap-2 flex-wrap" aria-label={t('page.breadcrumbAria')}>
             <Link to="/" className="text-slate-500 hover:text-rose-500 transition">
               {t('page.breadcrumbHome')}
             </Link>
@@ -739,7 +753,7 @@ export const AuctionPage: React.FC = () => {
           </div>
         )}
 
-        {/* THÔNG BÁO NẾU PHIÊN CHƯA CÓ SẢN PHẨM / LÔ HÀNG KÝ GỬI */}
+        {/* NOTICE WHEN SESSION HAS NO CONSIGNED LOTS YET */}
         {(!activeAuction.items || activeAuction.items.length === 0) && !activeAuction.product && (
           <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-amber-900 flex items-center gap-3.5 shadow-xs">
             <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
@@ -760,7 +774,7 @@ export const AuctionPage: React.FC = () => {
 
         {/* TOP SECTION: 2 COLUMNS (GALLERY & TERMINAL) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-8 mb-10">
-          {/* LEFT: GALLERY & INTEGRATED VIDEO STAGE (PHƯƠNG ÁN B KẾT HỢP) */}
+          {/* LEFT: GALLERY & INTEGRATED VIDEO STAGE (COMBINED STAGE) */}
           <AuctionGallery
             auction={activeAuction}
             currentLot={currentLot}

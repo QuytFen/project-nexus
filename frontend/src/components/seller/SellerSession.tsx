@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Role } from '@nexus/types';
+import { Role } from '@nexus/contracts';
 import { useAuth } from '../../contexts/AuthContext';
 import type { UserProfile } from '@/features/account/services/users';
 
@@ -26,7 +26,7 @@ export default function SellerSession({ children }: { children: ReactNode }) {
     (!user.isSellerActive || user.currentMode !== 'SELLER'),
   );
 
-  // Tự động kích hoạt chế độ Seller khi người bán đang ở trong Dashboard Seller (/seller/*)
+  // Automatically enable Seller mode while the seller is inside the Seller Dashboard (/seller/*)
   useEffect(() => {
     let cancelled = false;
     if (!needsSellerMode || modeError) return;

@@ -1,5 +1,11 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  NotificationPublisher,
+  publishNotification,
+} from '../../../core/notifications/notification-publisher.service';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { AppErrorCode } from '@nexus/contracts';
 import { AfterSalesRequest, OrderRefund, Prisma } from '@prisma/client';
+import { AuditLogService } from '../../../core/audit/audit-log.service';
 import { QueryAfterSalesInput, QueryRefundsInput } from '../dtos/after-sales.dto';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { ReputationService } from '../../users/services/reputation.service';
@@ -21,18 +27,28 @@ export class AfterSalesStoreService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly reputation: ReputationService,
+    @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly auditLog?: AuditLogService,
   ) {}
 
   async lock(tx: Prisma.TransactionClient, orderId: string): Promise<AfterSalesOrder> {
     await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
     const order = await tx.order.findUnique({ where: { id: orderId }, include: afterSalesInclude });
-    if (!order) throw new NotFoundException('Không tìm thấy đơn hàng.');
+    if (!order) {
+      throw new NotFoundException({
+        message: 'Order not found.',
+        errorCode: AppErrorCode.NOT_FOUND,
+      });
+    }
     return order;
   }
 
   authorize(order: AfterSalesOrder, actor: ShipmentActor): void {
     if (actor.id !== order.buyerId && actor.id !== order.sellerId && !isStaff(actor))
-      throw new ForbiddenException('Bạn không có quyền thao tác đơn hàng này.');
+      throw new ForbiddenException({
+        message: 'You do not have permission to access this order.',
+        errorCode: AppErrorCode.FORBIDDEN,
+      });
   }
 
   async view(orderId: string, actor: ShipmentActor): Promise<AfterSalesOrder> {
@@ -40,7 +56,12 @@ export class AfterSalesStoreService {
       where: { id: orderId },
       include: afterSalesInclude,
     });
-    if (!order) throw new NotFoundException('Không tìm thấy đơn hàng.');
+    if (!order) {
+      throw new NotFoundException({
+        message: 'Order not found.',
+        errorCode: AppErrorCode.NOT_FOUND,
+      });
+    }
     this.authorize(order, actor);
     return order;
   }
@@ -52,23 +73,36 @@ export class AfterSalesStoreService {
     action: string,
     detail: Prisma.InputJsonObject = {},
   ): Promise<void> {
-    await tx.eventLog.create({
-      data: {
-        eventName: `order.${action}`,
-        operatorId: actor.id,
-        payload: { orderId: order.id, ...detail },
-      },
-    });
-    for (const userId of [order.buyerId, order.sellerId]) {
-      await tx.notification.create({
+    if (this.auditLog) {
+      await this.auditLog.record(
+        {
+          eventName: `order.${action}`,
+          operatorId: actor.id,
+          payload: { orderId: order.id, ...detail },
+        },
+        tx,
+      );
+    } else {
+      await tx.eventLog.create({
         data: {
+          eventName: `order.${action}`,
+          operatorId: actor.id,
+          payload: { orderId: order.id, ...detail },
+        },
+      });
+    }
+    for (const userId of [order.buyerId, order.sellerId]) {
+      await publishNotification(
+        tx,
+        {
           userId,
           type: 'ORDER',
           channel: 'IN_APP',
-          title: 'Cập nhật hủy/trả hàng',
-          content: `Đơn #${order.id.slice(0, 8)}: ${action}.`,
+          title: 'Cancellation/return update',
+          content: `Order #${order.id.slice(0, 8)}: ${action}.`,
         },
-      });
+        this.notifications,
+      );
     }
   }
 
@@ -108,7 +142,12 @@ export class AfterSalesStoreService {
     actor: ShipmentActor,
     query: QueryRefundsInput,
   ): Promise<{ items: OrderRefund[]; total: number; page: number; limit: number }> {
-    if (!isStaff(actor)) throw new ForbiddenException('Chỉ nhân viên được xem hàng đợi hoàn tiền.');
+    if (!isStaff(actor)) {
+      throw new ForbiddenException({
+        message: 'Only support staff may view the refund queue.',
+        errorCode: AppErrorCode.FORBIDDEN,
+      });
+    }
     const where = { status: query.status };
     const [items, total] = await Promise.all([
       this.prisma.orderRefund.findMany({
@@ -132,7 +171,7 @@ export class AfterSalesStoreService {
         userId: sellerId,
         deltaPoints: -10,
         penaltyType: 'ORDER_CANCELLATION',
-        reason: 'Hủy đơn do lỗi người bán',
+        reason: 'Order cancelled due to seller fault',
         referenceId: orderId,
       },
       tx,

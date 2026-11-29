@@ -9,6 +9,8 @@ import {
 import * as crypto from 'crypto';
 import { inspect } from 'node:util';
 import { Request, Response } from 'express';
+import { AppErrorCode } from '@nexus/contracts';
+import { resolveHeaderTraceId } from '../audit/request-trace.context';
 
 /** The shape of an HttpException, whichever copy of Nest built it. */
 interface HttpExceptionLike {
@@ -46,12 +48,16 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalHttpExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
+    if (typeof host.getType === 'function' && host.getType() !== 'http') {
+      return;
+    }
+
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const request = ctx.getRequest<Request & { id?: string }>();
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-    let errorCode = 'INTERNAL_SERVER_ERROR';
+    let errorCode: string = AppErrorCode.INTERNAL_SERVER_ERROR;
     let message: string | string[] = 'Internal server error occurred';
     let errors: unknown = null;
 
@@ -61,17 +67,22 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       if (typeof res === 'object' && res !== null) {
         const resObj = res as Record<string, unknown>;
         message = (resObj.message as string | string[]) || exception.message;
-        errorCode = (resObj.error as string) || `HTTP_${statusCode}`;
+        errorCode =
+          (typeof resObj.errorCode === 'string' && resObj.errorCode) ||
+          (statusCode === HttpStatus.TOO_MANY_REQUESTS ? AppErrorCode.RATE_LIMIT_EXCEEDED : '') ||
+          (typeof resObj.error === 'string' && resObj.error) ||
+          `HTTP_${statusCode}`;
         errors = resObj.errors || null;
       } else {
-        message = exception.message;
+        message = typeof res === 'string' && res.length > 0 ? res : exception.message;
+        errorCode =
+          statusCode === HttpStatus.TOO_MANY_REQUESTS
+            ? AppErrorCode.RATE_LIMIT_EXCEEDED
+            : `HTTP_${statusCode}`;
       }
     } else if (exception instanceof Error) {
       this.logger.error(`Unhandled Error: ${exception.message}`, exception.stack);
     } else {
-      // Something was thrown that is neither an HttpException nor an Error — a
-      // bare object or string, usually from a library. Without this the request
-      // became a silent 500: the filter answered and logged nothing at all.
       // Something was thrown that is neither an HTTP error nor an Error — a
       // bare object or a string, usually from a library. Without this the
       // request became a 500 that logged nothing at all.
@@ -82,10 +93,7 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       );
     }
 
-    const traceId =
-      (request?.headers?.['x-request-id'] as string) ||
-      (request?.headers?.['x-trace-id'] as string) ||
-      crypto.randomUUID();
+    const traceId = request?.id || resolveHeaderTraceId(request?.headers) || crypto.randomUUID();
 
     response.status(statusCode).json({
       statusCode,

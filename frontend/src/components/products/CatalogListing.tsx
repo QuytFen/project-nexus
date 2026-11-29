@@ -377,7 +377,7 @@ function CatalogProductCard({ product }: { product: ProductDetail }) {
           <span className="text-xs text-slate-400">{t('catalog.noImage')}</span>
         )}
 
-        {/* Top-Left Shopee Mall / Yêu thích Badge */}
+        {/* Top-Left Mall / Favorite Badge */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
           <span className="rounded-md bg-gradient-to-r from-red-600 to-rose-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-xs">
             NEXUS MALL
@@ -455,7 +455,7 @@ function CatalogProductCard({ product }: { product: ProductDetail }) {
         <div className="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 text-slate-500">
           <div className="flex items-center gap-1 text-emerald-600 font-medium text-[10px]">
             <Truck className="h-3 w-3" />
-            <span>Freeship</span>
+            <span>{t('catalog.freeShip')}</span>
           </div>
           <span className="truncate max-w-[90px] text-[10px] text-slate-400">
             {product.shop.name}

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  NotificationPublisher,
+  publishNotification,
+} from '../../../core/notifications/notification-publisher.service';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   AuctionItemStatus,
   DisputeStatus,
@@ -24,6 +28,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly domainEvents: DomainEventsService,
+    @Optional() private readonly notifications?: NotificationPublisher,
   ) {}
 
   /**
@@ -206,7 +211,7 @@ export class NotificationsService {
     });
 
     if (!notification) {
-      throw new NotFoundException('Không tìm thấy thông báo này.');
+      throw new NotFoundException('Notification not found.');
     }
 
     const updated = await this.prisma.notification.update({
@@ -219,7 +224,7 @@ export class NotificationsService {
 
     return {
       success: true,
-      message: 'Đã đánh dấu thông báo là đã đọc.',
+      message: 'Notification marked as read.',
       notification: updated,
     };
   }
@@ -243,7 +248,7 @@ export class NotificationsService {
 
     return {
       success: true,
-      message: `Đã đánh dấu tất cả ${result.count} thông báo là đã đọc.`,
+      message: `Marked all ${result.count} notifications as read.`,
       count: result.count,
     };
   }
@@ -264,8 +269,9 @@ export class NotificationsService {
     targetUrl?: string;
     metadata?: Record<string, unknown>;
   }) {
-    return this.prisma.notification.create({
-      data: {
+    return publishNotification(
+      this.prisma,
+      {
         userId: params.userId,
         auctionId: params.auctionId,
         targetUrl: params.auctionId ? auctionTargetUrl(params.auctionId) : params.targetUrl,
@@ -275,7 +281,8 @@ export class NotificationsService {
         type: params.type || NotificationType.SYSTEM,
         channel: params.channel || NotificationChannel.IN_APP,
       },
-    });
+      this.notifications,
+    );
   }
 
   /**
@@ -340,7 +347,7 @@ export class NotificationsService {
 
     return {
       success: true,
-      message: 'Lưu tùy chọn nhận thông báo thành công!',
+      message: 'Notification preferences saved successfully!',
       ...(await this.getPreferences(userId)),
     };
   }

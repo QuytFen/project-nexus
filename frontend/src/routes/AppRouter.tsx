@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Role } from '@nexus/types';
+import { Role } from '@nexus/contracts';
 import ProtectedRoute from './ProtectedRoute';
 import ScrollToTop from '../components/common/ScrollToTop';
 import ChatWidget from '../components/chat/ChatWidget';
@@ -207,31 +207,31 @@ function AppRouter() {
                   />
                   <Route
                     path={ROUTES.STAFF_TEAM}
-                    element={<StaffDashboard initialSection="Quản Lý Nhân Viên" />}
+                    element={<StaffDashboard initialSection="team" />}
                   />
                   <Route
                     path={ROUTES.STAFF_INBOX}
-                    element={<StaffDashboard initialSection="Hộp Thư Trực Tuyến" />}
+                    element={<StaffDashboard initialSection="inbox" />}
                   />
                   <Route
                     path={ROUTES.STAFF_DISPUTES}
-                    element={<StaffDashboard initialSection="Khiếu Nại & Tranh Chấp" />}
+                    element={<StaffDashboard initialSection="disputes" />}
                   />
                   <Route
                     path={ROUTES.STAFF_ORDERS}
-                    element={<StaffDashboard initialSection="Đơn hàng & Hậu mãi" />}
+                    element={<StaffDashboard initialSection="orders" />}
                   />
                   <Route
                     path={ROUTES.STAFF_AUCTION_SUPPORT}
-                    element={<StaffDashboard initialSection="Hỗ Trợ Đấu Giá 3D" />}
+                    element={<StaffDashboard initialSection="auctionSupport" />}
                   />
                   <Route
                     path={ROUTES.STAFF_BANNERS}
-                    element={<StaffDashboard initialSection="Quản Lý Banner" />}
+                    element={<StaffDashboard initialSection="banners" />}
                   />
                   <Route
                     path={ROUTES.STAFF_REVIEWS}
-                    element={<StaffDashboard initialSection="Kiểm Duyệt Đánh Giá" />}
+                    element={<StaffDashboard initialSection="reviews" />}
                   />
                 </Route>
               </Route>
@@ -239,7 +239,7 @@ function AppRouter() {
               {/* Non-admin fallback */}
               <Route path="*" element={<NotFoundPage />} />
             </Route>
-            {/* Route cha giữ khung chung; mỗi route con mở một page cụ thể trong Outlet. */}
+            {/* Parent route preserves shared chrome; each child route renders its page inside Outlet. */}
             <Route element={<ProtectedRoute allowedRoles={[Role.ADMIN]} />}>
               <Route path={ROUTES.ADMIN} element={<AdminLayout />}>
                 <Route index element={<Navigate to="overview" replace />} />

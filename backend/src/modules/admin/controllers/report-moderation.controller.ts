@@ -1,6 +1,7 @@
-import { Controller, Get, Param, ParseUUIDPipe, Patch, UseGuards } from '@nestjs/common';
+import { UuidParamSchema } from '@nexus/contracts';
+import { Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodBody, ZodQuery } from '@nexus/contracts/nest';
+import { ZodBody, ZodQuery, ZodParam } from '@nexus/contracts/nest';
 import { CurrentUser, Roles } from '../../../core/security/roles.decorator';
 import { JwtAuthGuard } from '../../../core/security/jwt-auth.guard';
 import { RolesGuard } from '../../../core/security/roles.guard';
@@ -26,7 +27,7 @@ export class ReportModerationController {
   /** Retrieves the moderation queue for authorized staff. @returns Filtered report queue. */
   @Get('admin/reports')
   @Roles('ADMIN', 'SUPPORT_STAFF')
-  @ApiOperation({ summary: 'Danh sách báo cáo vi phạm cần xử lý' })
+  @ApiOperation({ summary: 'List violation reports pending moderation' })
   list(
     @ZodQuery(QueryReportsSchema) query: QueryReportsInput,
   ): ReturnType<ReportModerationService['list']> {
@@ -36,9 +37,9 @@ export class ReportModerationController {
   /** Records an authorized moderation verdict. @returns The persisted decision. */
   @Patch('admin/reports/:id/review')
   @Roles('ADMIN', 'SUPPORT_STAFF')
-  @ApiOperation({ summary: 'Xử lý báo cáo: đang điều tra, xác nhận hoặc bác bỏ' })
+  @ApiOperation({ summary: 'Review a report: mark investigating, confirm, or dismiss' })
   review(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @CurrentUser() actor: ReportModerator,
     @ZodBody(ReviewReportSchema) dto: ReviewReportInput,
   ): ReturnType<ReportModerationService['review']> {

@@ -1,10 +1,16 @@
 import {
+  NotificationPublisher,
+  publishNotification,
+} from '../../../core/notifications/notification-publisher.service';
+import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { AppErrorCode } from '@nexus/contracts';
 import {
   NotificationType,
   Prisma,
@@ -14,6 +20,7 @@ import {
   WalletTransactionType,
   WithdrawalStatus,
 } from '@prisma/client';
+import { AuditLogService } from '../../../core/audit/audit-log.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { notifyAllAdmins } from '../../../core/notifications/admin-notification.util';
 import { CreateWithdrawalInput } from '../dtos/create-withdrawal.dto';
@@ -38,9 +45,14 @@ type PrismaLike = {
 export class WithdrawalService {
   private readonly logger = new Logger(WithdrawalService.name);
   private static readonly MAX_PENDING_WITHDRAWALS = 3;
+  private static readonly MIN_SELLER_WITHDRAWAL_VND = 50_000;
   private static readonly CURRENCY_VND = 'VND';
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly auditLog?: AuditLogService,
+  ) {}
 
   /**
    * Creates a withdrawal request for a buyer or seller, locking funds until admin review.
@@ -67,20 +79,39 @@ export class WithdrawalService {
     });
 
     if (!user) {
-      throw new NotFoundException('Không tìm thấy tài khoản người dùng.');
+      throw new NotFoundException({
+        message: 'User account not found.',
+        errorCode: AppErrorCode.NOT_FOUND,
+      });
     }
 
     this.ensureWithdrawalAllowed(user, options);
 
-    const wallet = await this.getOrCreateWallet(userId, user.wallet);
     const withdrawAmount = Number(dto.amount);
+    if (!Number.isFinite(withdrawAmount) || withdrawAmount <= 0) {
+      throw new BadRequestException({
+        message: 'Withdrawal amount must be greater than 0 VND.',
+        errorCode: AppErrorCode.WITHDRAWAL_MIN_AMOUNT,
+      });
+    }
+    if (
+      options?.requireSellerRole &&
+      withdrawAmount < WithdrawalService.MIN_SELLER_WITHDRAWAL_VND
+    ) {
+      throw new BadRequestException({
+        message: `Minimum seller withdrawal amount is ${WithdrawalService.MIN_SELLER_WITHDRAWAL_VND.toLocaleString('en-US')} VND.`,
+        errorCode: AppErrorCode.WITHDRAWAL_MIN_AMOUNT,
+      });
+    }
+
+    const wallet = await this.getOrCreateWallet(userId, user.wallet);
     const currentBalance = Number(wallet.balance);
 
     if (currentBalance < withdrawAmount) {
       throw new BadRequestException(
-        `Số dư ví khả dụng không đủ để rút. Số dư hiện tại: ${currentBalance.toLocaleString(
+        `Insufficient available wallet balance for withdrawal. Current balance: ${currentBalance.toLocaleString(
           'vi-VN',
-        )} VND, số tiền yêu cầu rút: ${withdrawAmount.toLocaleString('vi-VN')} VND.`,
+        )} VND, requested amount: ${withdrawAmount.toLocaleString('vi-VN')} VND.`,
       );
     }
 
@@ -116,7 +147,7 @@ export class WithdrawalService {
     return {
       success: true,
       message:
-        'Gửi yêu cầu rút tiền thành công! Hệ thống sẽ thẩm định và giải ngân trong vòng 3-7 ngày làm việc.',
+        'Withdrawal request submitted successfully! The system will review and disburse within 3-7 business days.',
       withdrawalRequest: {
         id: result.req.id,
         amount: Number(result.req.amount),
@@ -247,15 +278,16 @@ export class WithdrawalService {
     options?: CreateWithdrawalOptions,
   ) {
     if (options?.requireSellerRole && user.role !== Role.SELLER && user.role !== Role.ADMIN) {
-      throw new ForbiddenException('Chỉ tài khoản Người bán (Seller) mới có quyền rút tiền.');
+      throw new ForbiddenException('Only Seller accounts have permission to withdraw funds.');
     }
 
     if (user.role === Role.SELLER && user.isShopSuspended) {
-      throw new ForbiddenException(
-        `Gian hàng của bạn hiện đang bị Admin đình chỉ hoạt động.${
-          user.suspensionReason ? ` Lý do: ${user.suspensionReason}` : ''
-        } Không thể thực hiện rút tiền.`,
-      );
+      throw new ForbiddenException({
+        message: `Your shop is currently suspended by Admin.${
+          user.suspensionReason ? ` Reason: ${user.suspensionReason}` : ''
+        } Cannot perform withdrawals.`,
+        errorCode: AppErrorCode.SHOP_SUSPENDED,
+      });
     }
   }
 
@@ -294,7 +326,7 @@ export class WithdrawalService {
 
     if (pendingCount >= WithdrawalService.MAX_PENDING_WITHDRAWALS) {
       throw new BadRequestException(
-        `Bạn đã có ${WithdrawalService.MAX_PENDING_WITHDRAWALS} yêu cầu rút tiền đang chờ xử lý. Vui lòng chờ Quản trị viên duyệt các yêu cầu trước đó.`,
+        `You already have ${WithdrawalService.MAX_PENDING_WITHDRAWALS} pending withdrawal requests. Please wait for an administrator to review your existing requests.`,
       );
     }
   }
@@ -314,9 +346,11 @@ export class WithdrawalService {
       ?.toUpperCase();
 
     if (!bankName || !accountNumber || !accountHolderName) {
-      throw new BadRequestException(
-        'Thông tin ngân hàng chưa đầy đủ. Vui lòng cập nhật thông tin ngân hàng trong Hồ sơ cá nhân hoặc nhập trực tiếp khi gửi yêu cầu rút tiền.',
-      );
+      throw new BadRequestException({
+        message:
+          'Incomplete bank account details. Please update your bank information in your Profile or enter it directly when submitting a withdrawal request.',
+        errorCode: AppErrorCode.BAD_REQUEST,
+      });
     }
 
     return { bankName, accountNumber, accountHolderName };
@@ -381,7 +415,10 @@ export class WithdrawalService {
       });
 
       if (debitResult.count === 0) {
-        throw new BadRequestException('Số dư ví khả dụng không đủ để thực hiện rút tiền.');
+        throw new BadRequestException({
+          message: 'Insufficient available wallet balance for withdrawal.',
+          errorCode: AppErrorCode.INSUFFICIENT_BALANCE,
+        });
       }
 
       const updatedWallet = await tx.wallet.findUniqueOrThrow({
@@ -407,31 +444,53 @@ export class WithdrawalService {
           type: WalletTransactionType.WITHDRAW,
           status: WalletTransactionStatus.PENDING,
           referenceId: req.id,
-          description: `Yêu cầu rút tiền về ${bankDetails.bankName} - STK: ${bankDetails.accountNumber} (${bankDetails.accountHolderName})`,
+          description: `Withdrawal request to ${bankDetails.bankName} - Account: ${bankDetails.accountNumber} (${bankDetails.accountHolderName})`,
         },
       });
 
       const formattedAmount = withdrawAmount.toLocaleString('vi-VN');
 
-      await tx.notification.create({
-        data: {
+      await publishNotification(
+        tx,
+        {
           userId,
-          title: 'Yêu cầu rút tiền đã được tiếp nhận ⏳',
-          content: `Yêu cầu rút ${formattedAmount} VND về ${bankDetails.bankName} (${bankDetails.accountNumber}) đã được tiếp nhận. Hệ thống sẽ thẩm định và giải ngân trong vòng 3-7 ngày làm việc. Số dư ví khả dụng đã được tạm giữ an toàn.`,
+          title: 'Withdrawal request received ⏳',
+          content: `Your withdrawal request for ${formattedAmount} VND to ${bankDetails.bankName} (${bankDetails.accountNumber}) has been received. The system will review and disburse within 3-7 business days. The available wallet balance has been safely locked.`,
           type: NotificationType.PAYMENT,
           targetUrl: userRole === Role.SELLER ? '/seller/finance' : '/buyer/wallet',
         },
-      });
+        this.notifications,
+      );
 
       const isSeller = userRole === Role.SELLER;
-      await notifyAllAdmins(tx, {
-        title: isSeller ? 'Yêu cầu rút tiền Seller mới' : 'Yêu cầu rút tiền Buyer mới',
-        content: isSeller
-          ? `Gian hàng ${displayName} gửi yêu cầu rút ${formattedAmount} VND về ${bankDetails.bankName} (${bankDetails.accountNumber}).`
-          : `Người dùng ${displayName} gửi yêu cầu rút ${formattedAmount} VND về ${bankDetails.bankName} (${bankDetails.accountNumber}).`,
-        type: NotificationType.PAYMENT,
-        targetUrl: '/admin/finance',
-      });
+      await notifyAllAdmins(
+        tx,
+        {
+          title: isSeller ? 'New Seller withdrawal request' : 'New Buyer withdrawal request',
+          content: isSeller
+            ? `Shop ${displayName} submitted a withdrawal request for ${formattedAmount} VND to ${bankDetails.bankName} (${bankDetails.accountNumber}).`
+            : `User ${displayName} submitted a withdrawal request for ${formattedAmount} VND to ${bankDetails.bankName} (${bankDetails.accountNumber}).`,
+          type: NotificationType.PAYMENT,
+          targetUrl: '/admin/finance',
+        },
+        this.notifications,
+      );
+
+      await this.auditLog?.record(
+        {
+          eventName: 'wallet.withdrawal.requested',
+          operatorId: userId,
+          payload: {
+            withdrawalId: req.id,
+            walletId,
+            transactionId: transaction.id,
+            amount: withdrawAmount,
+            userRole,
+            bankName: bankDetails.bankName,
+          },
+        },
+        tx,
+      );
 
       return { req, transaction, updatedWallet };
     });

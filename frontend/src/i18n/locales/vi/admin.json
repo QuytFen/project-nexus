@@ -1,4 +1,10 @@
 {
+  "roles": {
+    "BUYER": "Người mua",
+    "SELLER": "Người bán",
+    "SUPPORT_STAFF": "Nhân viên",
+    "ADMIN": "Quản trị"
+  },
   "header": {
     "panelTitle": "NEXUS ADMIN PANEL",
     "clusterStatus": "Cụm máy chủ: 99.98%",
@@ -542,11 +548,10 @@
     "disableBtn": "Tắt",
     "enableBtn": "Bật",
     "statuses": {
-      "Đang hiển thị": "Đang hiển thị",
-      "Đã lên lịch": "Đã lên lịch",
-      "Đã tắt": "Đã tắt",
-      "Đã hết hạn": "Đã hết hạn",
-      "Hết hạn": "Hết hạn"
+      "active": "Đang hiển thị",
+      "scheduled": "Đã lên lịch",
+      "disabled": "Đã tắt",
+      "expired": "Đã hết hạn"
     },
     "form": {
       "uploadErr": "Không thể tải ảnh banner lên.",
@@ -588,6 +593,7 @@
     "wsEngine": "WebSocket engine",
     "webglCluster": "WebGL cluster",
     "uptime": "Uptime hệ thống",
+    "overallStatus": "Trạng thái tổng thể",
     "demoState": "Trạng thái minh họa • chưa kết nối API",
     "logistics": {
       "title": "Kết nối GHN Logistics API",

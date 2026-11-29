@@ -1,9 +1,14 @@
 import {
+  NotificationPublisher,
+  publishNotification,
+} from '../../../core/notifications/notification-publisher.service';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   AuctionComplaintStatus,
@@ -11,6 +16,7 @@ import {
   NotificationType,
   Role,
 } from '@prisma/client';
+import { AuditLogService } from '../../../core/audit/audit-log.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
 import { notifyAdminsAndStaff } from '../../../core/notifications/admin-notification.util';
 import { auctionTargetUrlForRole } from '../../../core/navigation/auction-navigation';
@@ -25,7 +31,11 @@ import {
  */
 @Injectable()
 export class AuctionComplaintService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationPublisher,
+    @Optional() private readonly auditLog?: AuditLogService,
+  ) {}
 
   /**
    * Submits a formal auction complaint from a Seller (with an item in the auction)
@@ -42,7 +52,7 @@ export class AuctionComplaintService {
       select: { id: true, title: true, sellerId: true },
     });
     if (!auction) {
-      throw new NotFoundException('Không tìm thấy phòng đấu giá.');
+      throw new NotFoundException('Auction room not found.');
     }
 
     if (dto.auctionItemId) {
@@ -51,7 +61,7 @@ export class AuctionComplaintService {
         select: { id: true },
       });
       if (!lot) {
-        throw new NotFoundException('Không tìm thấy lô hàng thuộc phòng đấu giá này.');
+        throw new NotFoundException('Lot not found in this auction room.');
       }
     }
 
@@ -84,7 +94,7 @@ export class AuctionComplaintService {
       !isBuyerParticipant
     ) {
       throw new ForbiddenException(
-        'Chỉ người bán có vật phẩm hoặc người mua đã tham gia phiên đấu giá mới được gửi khiếu nại.',
+        'Only sellers with consigned items or buyers who participated in this auction may file a complaint.',
       );
     }
 
@@ -106,23 +116,27 @@ export class AuctionComplaintService {
         },
       });
 
-      await notifyAdminsAndStaff(tx, {
-        title: `Khiếu nại đấu giá mới từ ${reporterRole === Role.SELLER ? 'Người bán' : 'Người mua'}`,
-        content: `Phiên "${auction.title}": ${dto.reason.trim()}`,
-        type: NotificationType.DISPUTE,
-        adminTargetUrl: '/admin/auctions',
-        staffTargetUrl: auctionTargetUrlForRole(auctionId, Role.SUPPORT_STAFF),
-        auctionId,
-        metadata: {
-          entityType: 'AUCTION_COMPLAINT',
-          actionType: 'AUCTION_COMPLAINT_CREATED',
-          complaintId: created.id,
+      await notifyAdminsAndStaff(
+        tx,
+        {
+          title: `New auction complaint from ${reporterRole === Role.SELLER ? 'Seller' : 'Buyer'}`,
+          content: `Auction "${auction.title}": ${dto.reason.trim()}`,
+          type: NotificationType.DISPUTE,
+          adminTargetUrl: '/admin/auctions',
+          staffTargetUrl: auctionTargetUrlForRole(auctionId, Role.SUPPORT_STAFF),
           auctionId,
-          auctionItemId: dto.auctionItemId ?? null,
-          reporterId,
-          reporterRole,
+          metadata: {
+            entityType: 'AUCTION_COMPLAINT',
+            actionType: 'AUCTION_COMPLAINT_CREATED',
+            complaintId: created.id,
+            auctionId,
+            auctionItemId: dto.auctionItemId ?? null,
+            reporterId,
+            reporterRole,
+          },
         },
-      });
+        this.notifications,
+      );
 
       return created;
     });
@@ -141,7 +155,7 @@ export class AuctionComplaintService {
   ) {
     const isStaffOrAdmin = role === Role.ADMIN || role === Role.SUPPORT_STAFF;
     if (query.status && !Object.values(AuctionComplaintStatus).includes(query.status)) {
-      throw new BadRequestException('Trạng thái khiếu nại không hợp lệ.');
+      throw new BadRequestException('Invalid complaint status.');
     }
 
     return this.prisma.auctionComplaint.findMany({
@@ -180,10 +194,10 @@ export class AuctionComplaintService {
         include: { auction: { select: { id: true, title: true } } },
       });
       if (!existing) {
-        throw new NotFoundException('Không tìm thấy yêu cầu khiếu nại đấu giá.');
+        throw new NotFoundException('Auction complaint not found.');
       }
       if (existing.status !== AuctionComplaintStatus.OPEN) {
-        throw new ConflictException('Khiếu nại này đã được xử lý trước đó.');
+        throw new ConflictException('This complaint has already been processed.');
       }
 
       const updated = await tx.auctionComplaint.update({
@@ -202,17 +216,33 @@ export class AuctionComplaintService {
         },
       });
 
-      const isAccepted = dto.status === ResolveAuctionComplaintDecision.ACCEPTED;
-      const decisionLabel = isAccepted ? 'Đã tiếp nhận / Chấp thuận' : 'Đã từ chối';
-      const noteText = dto.adminNote?.trim() ? ` Ghi chú từ Admin: ${dto.adminNote.trim()}` : '';
+      await this.auditLog?.record(
+        {
+          eventName: 'admin.auction_complaint.resolved',
+          operatorId: adminId,
+          payload: {
+            complaintId: updated.id,
+            auctionId: existing.auctionId,
+            auctionItemId: existing.auctionItemId,
+            status: updated.status,
+            adminNote: updated.adminNote,
+          },
+        },
+        tx,
+      );
 
-      await tx.notification.create({
-        data: {
+      const isAccepted = dto.status === ResolveAuctionComplaintDecision.ACCEPTED;
+      const decisionLabel = isAccepted ? 'Accepted / Approved' : 'Rejected';
+      const noteText = dto.adminNote?.trim() ? ` Admin note: ${dto.adminNote.trim()}` : '';
+
+      await publishNotification(
+        tx,
+        {
           userId: existing.reporterId,
           auctionId: existing.auctionId,
           targetUrl: `/auction/${existing.auctionId}`,
-          title: `Kết quả khiếu nại đấu giá: ${decisionLabel}`,
-          content: `Admin đã phản hồi khiếu nại của bạn tại phiên "${existing.auction.title}": ${decisionLabel}.${noteText}`,
+          title: `Auction complaint outcome: ${decisionLabel}`,
+          content: `Admin has responded to your complaint for auction "${existing.auction.title}": ${decisionLabel}.${noteText}`,
           type: NotificationType.DISPUTE,
           channel: NotificationChannel.IN_APP,
           metadata: {
@@ -224,7 +254,8 @@ export class AuctionComplaintService {
             adminNote: updated.adminNote,
           },
         },
-      });
+        this.notifications,
+      );
 
       return updated;
     });

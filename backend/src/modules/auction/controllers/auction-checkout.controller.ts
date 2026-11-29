@@ -1,6 +1,7 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { UuidParamSchema } from '@nexus/contracts';
+import { Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodBody } from '@nexus/contracts/nest';
+import { ZodBody, ZodParam } from '@nexus/contracts/nest';
 import { JwtAuthGuard } from '../../../core/security/jwt-auth.guard';
 import { CurrentUser } from '../../../core/security/roles.decorator';
 
@@ -24,7 +25,7 @@ export class AuctionCheckoutController {
 
   /** Lists the current buyer's active or paid auction awards. @returns The owned awards and orders. */
   @Get()
-  @ApiOperation({ summary: 'Danh sách quyền mua và đơn thắng đấu giá của tôi' })
+  @ApiOperation({ summary: 'List my auction awards and winning orders' })
   list(@CurrentUser('id') userId: string): ReturnType<AuctionCheckoutService['list']> {
     return this.checkoutService.list(userId);
   }
@@ -33,10 +34,10 @@ export class AuctionCheckoutController {
   @Post(':id/quote')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Báo giá phí vận chuyển GHN và số tiền 70% còn lại cần thanh toán',
+    summary: 'Quote GHN shipping fee and remaining 70% payment balance',
   })
   quote(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @CurrentUser('id') userId: string,
     @ZodBody(CheckoutAuctionAwardSchema) dto: CheckoutAuctionAwardInput,
   ): ReturnType<AuctionCheckoutService['quote']> {
@@ -47,10 +48,10 @@ export class AuctionCheckoutController {
   @Post(':id/checkout')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Xác nhận địa chỉ, tính phí GHN và thanh toán 70% còn lại trong 24 giờ',
+    summary: 'Confirm shipping address, calculate GHN fee, and pay remaining 70% within 24 hours',
   })
   checkout(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @CurrentUser('id') userId: string,
     @ZodBody(CheckoutAuctionAwardSchema) dto: CheckoutAuctionAwardInput,
   ): ReturnType<AuctionCheckoutService['checkout']> {
@@ -61,10 +62,10 @@ export class AuctionCheckoutController {
   @Post(':id/respond')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Người mua thứ hai xác nhận đồng ý hoặc từ chối quyền mua món hàng đấu giá',
+    summary: 'Second-chance buyer accepts or declines the auction purchase offer',
   })
   respond(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @CurrentUser('id') userId: string,
     @ZodBody(RespondSecondChanceSchema) dto: RespondSecondChanceInput,
   ): ReturnType<AuctionCheckoutService['respondSecondChance']> {
@@ -75,10 +76,11 @@ export class AuctionCheckoutController {
   @Post(':id/decline')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Người mua thứ hai từ chối lời mời mua món hàng đấu giá (không bị trừ uy tín)',
+    summary:
+      'Second-chance buyer declines the auction purchase invitation without reputation penalty',
   })
   decline(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @CurrentUser('id') userId: string,
   ): ReturnType<AuctionCheckoutService['respondSecondChance']> {
     return this.checkoutService.respondSecondChance(id, userId, false);

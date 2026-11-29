@@ -1,7 +1,7 @@
-import { Controller, Param, ParseUUIDPipe, Patch, UseGuards } from '@nestjs/common';
+import { Controller, Patch, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodBody } from '@nexus/contracts/nest';
-import { Role } from '@nexus/types';
+import { ZodBody, ZodParam } from '@nexus/contracts/nest';
+import { Role, UuidParamSchema } from '@nexus/contracts';
 import { JwtAuthGuard } from '../../../core/security/jwt-auth.guard';
 import { CurrentUser, Roles } from '../../../core/security/roles.decorator';
 import { RolesGuard } from '../../../core/security/roles.guard';
@@ -23,13 +23,13 @@ export class AuctionImageController {
   /** Persists a previously uploaded image. @returns Updated session image reference. */
   @Patch(':id/image')
   @ApiOperation({
-    summary: 'Admin/Staff cập nhật ảnh phiên chưa bắt đầu',
+    summary: 'Update image for an unstarted auction session (Admin & Support Staff)',
     description:
-      'Upload ảnh qua POST /media/upload trước, sau đó gửi imageUrl. Không thay đổi giá hoặc lịch phiên.',
+      'Upload the image via POST /media/upload first, then submit imageUrl. Does not alter pricing or session schedule.',
   })
   update(
     @CurrentUser('id') actorId: string,
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @ZodBody(UpdateAuctionImageSchema) dto: UpdateAuctionImageInput,
   ): ReturnType<AuctionImageService['update']> {
     return this.images.update(actorId, id, dto.imageUrl);

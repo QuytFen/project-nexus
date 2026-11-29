@@ -4,7 +4,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
   Patch,
   Post,
   UploadedFiles,
@@ -13,8 +12,8 @@ import {
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodBody, ZodQuery } from '@nexus/contracts/nest';
-import { Role } from '@nexus/types';
+import { ZodBody, ZodQuery, ZodParam } from '@nexus/contracts/nest';
+import { Role, UuidParamSchema } from '@nexus/contracts';
 
 import { CurrentUser, Roles } from '../../../core/security/roles.decorator';
 import { JwtAuthGuard } from '../../../core/security/jwt-auth.guard';
@@ -51,11 +50,12 @@ export class ReviewsController {
   @ApiConsumes(...REVIEW_CONSUMES_TYPES)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiOperation({
-    summary: 'Đánh giá gian hàng sau khi mua thành công từ 2 sản phẩm (hỗ trợ đính kèm ảnh/video)',
+    summary:
+      'Submit a shop review after purchasing at least 2 items (supports image/video attachments)',
   })
   shopReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
     @ZodBody(ReviewSchema) dto: ReviewInput,
     @UploadedFiles() files?: Express.Multer.File[],
   ): Promise<unknown> {
@@ -66,10 +66,10 @@ export class ReviewsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.BUYER, Role.SELLER)
-  @ApiOperation({ summary: 'Chỉnh sửa đánh giá gian hàng của chính mình' })
+  @ApiOperation({ summary: 'Edit my shop review' })
   updateShopReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
     @ZodBody(ReviewSchema) dto: ReviewInput,
   ): Promise<unknown> {
     return this.reviews.updateShopReview(id, orderId, dto);
@@ -79,10 +79,10 @@ export class ReviewsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.BUYER, Role.SELLER)
-  @ApiOperation({ summary: 'Xóa đánh giá gian hàng của chính mình' })
+  @ApiOperation({ summary: 'Delete my shop review' })
   deleteShopReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
   ): Promise<unknown> {
     return this.reviews.deleteShopReview(id, orderId);
   }
@@ -94,12 +94,12 @@ export class ReviewsController {
   @ApiConsumes(...REVIEW_CONSUMES_TYPES)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiOperation({
-    summary: 'Đánh giá sản phẩm đã mua (hỗ trợ đính kèm ảnh/video multipart/form-data)',
+    summary: 'Submit a product review for a purchased item (supports multipart/form-data media)',
   })
   productReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
-    @Param('productId') productId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
+    @ZodParam('productId', UuidParamSchema) productId: string,
     @ZodBody(ReviewSchema) dto: ReviewInput,
     @UploadedFiles() files?: Express.Multer.File[],
   ): Promise<unknown> {
@@ -110,11 +110,11 @@ export class ReviewsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.BUYER, Role.SELLER)
-  @ApiOperation({ summary: 'Chỉnh sửa đánh giá sản phẩm của chính mình' })
+  @ApiOperation({ summary: 'Edit my product review' })
   updateProductReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
-    @Param('productId') productId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
+    @ZodParam('productId', UuidParamSchema) productId: string,
     @ZodBody(ReviewSchema) dto: ReviewInput,
   ): Promise<unknown> {
     return this.reviews.updateProductReview(id, orderId, productId, dto);
@@ -124,11 +124,11 @@ export class ReviewsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.BUYER, Role.SELLER)
-  @ApiOperation({ summary: 'Xóa đánh giá sản phẩm của chính mình' })
+  @ApiOperation({ summary: 'Delete my product review' })
   deleteProductReview(
     @CurrentUser('id') id: string,
-    @Param('orderId') orderId: string,
-    @Param('productId') productId: string,
+    @ZodParam('orderId', UuidParamSchema) orderId: string,
+    @ZodParam('productId', UuidParamSchema) productId: string,
   ): Promise<unknown> {
     return this.reviews.deleteProductReview(id, orderId, productId);
   }
@@ -138,10 +138,10 @@ export class ReviewsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.BUYER, Role.SELLER)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Bình chọn / bỏ bình chọn đánh giá sản phẩm hữu ích' })
+  @ApiOperation({ summary: 'Toggle helpful vote on a product review' })
   toggleHelpfulProductReview(
     @CurrentUser('id') userId: string,
-    @Param('reviewId') reviewId: string,
+    @ZodParam('reviewId', UuidParamSchema) reviewId: string,
   ): Promise<unknown> {
     return this.reviews.toggleHelpfulProductReview(userId, reviewId);
   }
@@ -154,12 +154,11 @@ export class ReviewsController {
   @UseInterceptors(AnyFilesInterceptor())
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Buyer hoặc Seller gửi phản hồi 2 chiều trên đánh giá sản phẩm (hỗ trợ đính kèm ảnh/video)',
+    summary: 'Submit a two-way reply on a product review (Buyer or Seller, supports media)',
   })
   createProductReviewReply(
     @CurrentUser('id') userId: string,
-    @Param('reviewId') reviewId: string,
+    @ZodParam('reviewId', UuidParamSchema) reviewId: string,
     @ZodBody(CreateReviewReplySchema) dto: CreateReviewReplyInput,
     @UploadedFiles() files?: Express.Multer.File[],
   ): Promise<unknown> {
@@ -174,12 +173,11 @@ export class ReviewsController {
   @UseInterceptors(AnyFilesInterceptor())
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Buyer hoặc Seller gửi phản hồi 2 chiều trên đánh giá gian hàng (hỗ trợ đính kèm ảnh/video)',
+    summary: 'Submit a two-way reply on a shop review (Buyer or Seller, supports media)',
   })
   createShopReviewReply(
     @CurrentUser('id') userId: string,
-    @Param('reviewId') reviewId: string,
+    @ZodParam('reviewId', UuidParamSchema) reviewId: string,
     @ZodBody(CreateReviewReplySchema) dto: CreateReviewReplyInput,
     @UploadedFiles() files?: Express.Multer.File[],
   ): Promise<unknown> {

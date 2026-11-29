@@ -1,7 +1,8 @@
-import { Controller, Get, Param, Req } from '@nestjs/common';
+import { UuidParamSchema } from '@nexus/contracts';
+import { Controller, Get, Req } from '@nestjs/common';
 
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodQuery } from '@nexus/contracts/nest';
+import { ZodQuery, ZodParam } from '@nexus/contracts/nest';
 
 import type { Request } from 'express';
 import { TokenAuthService } from '../../../core/security/token-auth.service';
@@ -42,10 +43,10 @@ export class PublicReviewsController {
   @Public()
   @ApiOperation({
     summary:
-      'Danh sách đánh giá gian hàng kèm averageRating và phân bố sao 1-5 (ẩn review tiêu cực đã bị admin ẩn)',
+      'List shop reviews with averageRating and 1-5 star breakdown (excluding admin-hidden reviews)',
   })
   async shopReviews(
-    @Param('id') id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @ZodQuery(FeedbackPageSchema) query: FeedbackPageInput,
     @Req() req?: Request,
   ): Promise<unknown> {
@@ -55,7 +56,7 @@ export class PublicReviewsController {
   @Get('catalog/products/:id/reviews')
   @Public()
   async productReviews(
-    @Param('id') id: string,
+    @ZodParam('id', UuidParamSchema) id: string,
     @ZodQuery(FeedbackPageSchema) query: FeedbackPageInput,
     @Req() req?: Request,
   ): Promise<unknown> {
@@ -64,9 +65,9 @@ export class PublicReviewsController {
 
   @Get('catalog/product-reviews/:reviewId/replies')
   @Public()
-  @ApiOperation({ summary: 'Lấy danh sách phản hồi 2 chiều (có phân trang) cho đánh giá sản phẩm' })
+  @ApiOperation({ summary: 'List paginated two-way replies for a product review' })
   async listProductReviewReplies(
-    @Param('reviewId') reviewId: string,
+    @ZodParam('reviewId', UuidParamSchema) reviewId: string,
     @ZodQuery(FeedbackPageSchema) query: FeedbackPageInput,
     @Req() req?: Request,
   ): Promise<unknown> {
@@ -81,10 +82,10 @@ export class PublicReviewsController {
   @Get('catalog/shop-reviews/:reviewId/replies')
   @Public()
   @ApiOperation({
-    summary: 'Lấy danh sách phản hồi 2 chiều (có phân trang) cho đánh giá gian hàng',
+    summary: 'List paginated two-way replies for a shop review',
   })
   async listShopReviewReplies(
-    @Param('reviewId') reviewId: string,
+    @ZodParam('reviewId', UuidParamSchema) reviewId: string,
     @ZodQuery(FeedbackPageSchema) query: FeedbackPageInput,
     @Req() req?: Request,
   ): Promise<unknown> {

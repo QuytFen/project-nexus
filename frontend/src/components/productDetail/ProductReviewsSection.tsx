@@ -23,6 +23,7 @@ import {
 import { getBuyerOrdersApi } from '@/features/orders/services/orders';
 import { getStoredToken, getStoredUser } from '@/features/auth/services/auth';
 import { getBuyerReviewEligibility } from '../../utils/buyerReviewEligibility';
+import ReviewMediaPicker from '../reviews/ReviewMediaPicker';
 import ReviewItem from './ReviewItem';
 import { useToast } from '../ToastNotification';
 
@@ -117,6 +118,8 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   const [includeShopReview, setIncludeShopReview] = useState<boolean>(true);
   const [shopComment, setShopComment] = useState('');
   const [comment, setComment] = useState('');
+  const [productFiles, setProductFiles] = useState<File[]>([]);
+  const [shopFiles, setShopFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -231,7 +234,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
     setErrorMsg(null);
 
     try {
-      const productReviewData = { rating: userRating, comment: comment.trim() };
+      const productReviewData = {
+        rating: userRating,
+        comment: comment.trim(),
+        files: productFiles,
+      };
       await saveBuyerProductReviewApi(
         Boolean(ownProductReview),
         reviewableOrderId,
@@ -248,9 +255,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           {
             rating: shopRating,
             comment: shopComment.trim() || comment.trim(),
+            files: shopFiles,
           },
         );
       }
+
+      setProductFiles([]);
+      setShopFiles([]);
 
       const updatedExistingReview = Boolean(
         ownProductReview || (includeShopReview && ownShopReview),
@@ -361,7 +372,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
     reviewListContent = (
       <div className="divide-y divide-slate-100">
         {reviews.map((rev) => (
-          <ReviewItem key={rev.id} rev={rev} />
+          <ReviewItem key={rev.id} rev={rev} sellerId={sellerId} />
         ))}
       </div>
     );
@@ -369,7 +380,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header tóm tắt Rating (Blue & White Theme) */}
+      {/* 1. Rating Summary Header (Blue & White Theme) */}
       <div className="flex flex-col sm:flex-row items-center gap-6 p-5 rounded-lg bg-blue-50/60 border border-blue-200">
         <div className="text-center sm:text-left sm:pr-8 sm:border-r border-blue-200">
           <div className="text-3xl font-extrabold text-[#1c3973] tracking-tight">
@@ -403,7 +414,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         </div>
       </div>
 
-      {/* 2. Form gửi đánh giá Sản phẩm + Đánh giá Shop cho Buyer */}
+      {/* 2. Product + Shop Review Submission Form for Buyer */}
       <form
         onSubmit={handleSubmitReview}
         className="p-5 rounded-lg border border-slate-200 bg-white shadow-xs space-y-4"
@@ -509,6 +520,12 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           className="w-full text-xs p-3 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-blue-600 focus:outline-none"
         />
 
+        <ReviewMediaPicker
+          files={productFiles}
+          onChange={setProductFiles}
+          disabled={isSubmitting}
+        />
+
         {reviewEligibilityMessage && (
           <p
             className={`text-[11px] ${reviewEligibilityError ? 'text-rose-600' : 'text-slate-500'}`}
@@ -521,13 +538,16 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         )}
 
         {sellerId && canReviewShop && includeShopReview && (
-          <input
-            type="text"
-            value={shopComment}
-            onChange={(e) => setShopComment(e.target.value)}
-            placeholder={t('product.shopReviewPlaceholder')}
-            className="w-full text-xs px-3 py-2.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-blue-600 focus:outline-none"
-          />
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={shopComment}
+              onChange={(e) => setShopComment(e.target.value)}
+              placeholder={t('product.shopReviewPlaceholder')}
+              className="w-full text-xs px-3 py-2.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-blue-600 focus:outline-none"
+            />
+            <ReviewMediaPicker files={shopFiles} onChange={setShopFiles} disabled={isSubmitting} />
+          </div>
         )}
 
         <div className="flex justify-end">
@@ -572,7 +592,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         </div>
       </form>
 
-      {/* 3. Danh sách đánh giá & Phản hồi của Seller */}
+      {/* 3. Review List & Seller Replies */}
       <div className="space-y-4">
         <h4 className="text-sm font-bold text-slate-900">
           {t('product.customerReviewsHeading', { count: reviews.length })}

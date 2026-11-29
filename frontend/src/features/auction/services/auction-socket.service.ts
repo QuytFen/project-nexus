@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import { WS_AUCTION_EVENTS } from '@nexus/types';
+import { WS_AUCTION_EVENTS } from '@nexus/contracts';
 import { API_BASE_URL } from '@/services/api';
 import { getStoredToken } from '@/features/auth/services/auth';
 import type { AuctionSocketClient } from '@/features/auction/types/auction-socket.types';
@@ -14,10 +14,19 @@ export function createAuctionSocket(auctionId?: string): AuctionSocketClient {
   const backendUrl = new URL(API_BASE_URL, window.location.origin);
   const socket: Socket = io(`${backendUrl.origin}/ws/auctions`, {
     autoConnect: true,
-    auth: { token: getStoredToken() },
+    auth: (cb) => {
+      cb({ token: getStoredToken() });
+    },
   });
 
-  if (auctionId) socket.emit(WS_AUCTION_EVENTS.CLIENT.JOIN_ROOM, { auctionId });
+  if (auctionId) {
+    if (socket.connected) {
+      socket.emit(WS_AUCTION_EVENTS.CLIENT.JOIN_ROOM, { auctionId });
+    }
+    socket.on('connect', () => {
+      socket.emit(WS_AUCTION_EVENTS.CLIENT.JOIN_ROOM, { auctionId });
+    });
+  }
 
   return {
     socket,
