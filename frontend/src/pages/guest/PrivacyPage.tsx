@@ -1,13 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import PagePlaceholder from '../../components/PagePlaceholder';
+import LegalPageShell from '../../components/legal/LegalPageShell';
 
 export default function PrivacyPage() {
-  const { t } = useTranslation('guest');
-  return (
-    <PagePlaceholder
-      area="Guest"
-      title={t('staticPages.privacyTitle')}
-      description={t('staticPages.privacyDesc')}
-    />
-  );
+  return <LegalPageShell docType="privacy" />;
 }

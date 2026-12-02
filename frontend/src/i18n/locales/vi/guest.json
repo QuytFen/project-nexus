@@ -459,5 +459,284 @@
     "termsDesc": "Quy định giao dịch, cơ chế bảo vệ ký quỹ (escrow), tính điểm uy tín và nghĩa vụ các bên.",
     "privacyTitle": "Chính sách bảo mật",
     "privacyDesc": "Cam kết bảo vệ dữ liệu cá nhân, thông tin thanh toán và quyền riêng tư người dùng."
+  },
+  "legalDocs": {
+    "shared": {
+      "officialBadge": "VĂN BẢN PHÁP LÝ CHÍNH THỨC",
+      "docCodeLabel": "Số hiệu văn bản",
+      "versionLabel": "Phiên bản",
+      "effectiveLabel": "Ngày hiệu lực",
+      "issuerLabel": "Đơn vị ban hành",
+      "issuerValue": "Sàn Thương mại điện tử & Đấu giá Trực tuyến NEXUS",
+      "tocLabel": "Mục lục nhanh",
+      "summaryHeading": "Cam kết trọng tâm",
+      "legalSupportLabel": "Bộ phận Pháp chế & Tuân thủ",
+      "legalSupportEmail": "legal@nexus.vn",
+      "legalSupportHotline": "Tổng đài hỗ trợ 24/7: 1900 8822",
+      "integrityNote": "Được ban hành điện tử và lưu trữ chính thức trong Hệ thống Quy chế NEXUS. Có giá trị ràng buộc kể từ thời điểm đăng ký và sử dụng dịch vụ.",
+      "signatoryTitle": "Giám đốc Điều hành",
+      "signatoryName": "Jos Nguyễn",
+      "signatoryOrg": "BAN ĐIỀU HÀNH SÀN TMĐT NEXUS",
+      "stampRingTop": "SÀN THƯƠNG MẠI ĐIỆN TỬ NEXUS",
+      "stampRingBottom": "CHỨNG THỰC BAN HÀNH CHÍNH THỨC",
+      "stampCenterStatus": "ĐÃ BAN HÀNH",
+      "stampCenterYear": "2026",
+      "switchToTerms": "Xem Điều khoản & Quy chế sàn",
+      "switchToPrivacy": "Xem Chính sách bảo mật",
+      "backToRegister": "Quay lại Đăng ký",
+      "backToHome": "Về Trang chủ"
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng & Quy chế hoạt động sàn",
+      "subtitle": "Quy định giao dịch thương mại điện tử đa gian hàng, cơ chế bảo vệ ký quỹ (Escrow), đấu giá trực tuyến 3D, trách nhiệm Người bán và giải quyết tranh chấp tại NEXUS.",
+      "docCode": "NX-2026/QC-TMĐT",
+      "version": "v2.4",
+      "effectiveDate": "01/01/2026",
+      "highlights": [
+        {
+          "title": "Bảo vệ thanh toán 100% qua Escrow",
+          "description": "Tiền thanh toán của Người mua được giữ an toàn tại tài khoản Ký quỹ NEXUS và chỉ giải ngân cho Người bán sau khi xác nhận nhận hàng hợp lệ hoặc hết thời hạn kiểm tra."
+        },
+        {
+          "title": "Quy chế Đấu giá 3D minh bạch & ràng buộc",
+          "description": "Mỗi lượt trả giá trong phiên đấu giá trực tiếp yêu cầu khóa ký quỹ ví hợp lệ và cấu thành cam kết mua hàng có giá trị ràng buộc."
+        },
+        {
+          "title": "Kiểm soát Người bán & Tính xác thực",
+          "description": "Người bán phải xác minh danh tính, công bố thông số/hình ảnh trung thực và tuyệt đối không kinh doanh hàng giả, hàng nhái hoặc hàng cấm."
+        },
+        {
+          "title": "Trọng tài tranh chấp công bằng trong 48 giờ",
+          "description": "Người mua và Người bán có quyền gửi khiếu nại kèm video mở hộp để đội ngũ Điều phối viên NEXUS xem xét và phân xử khách quan."
+        }
+      ],
+      "sections": [
+        {
+          "number": "Điều 1",
+          "title": "Phạm vi áp dụng & Định nghĩa thuật ngữ",
+          "paragraphs": [
+            "Bộ Điều khoản sử dụng và Quy chế hoạt động sàn này ('Quy chế') là thỏa thuận pháp lý ràng buộc giữa Quý khách ('Người dùng', 'Người mua' hoặc 'Người bán') với Sàn Thương mại điện tử & Đấu giá Trực tuyến NEXUS ('NEXUS'), thuộc quyền điều hành của Giám đốc Jos Nguyễn. Bằng việc khởi tạo tài khoản, truy cập danh mục hàng hóa, tham gia trả giá hoặc thực hiện giao dịch trên NEXUS, Người dùng xác nhận đã đọc, hiểu rõ và đồng ý tuân thủ toàn bộ nội dung Quy chế.",
+            "Để thống nhất cách hiểu trong toàn bộ hệ sinh thái thương mại và đấu giá, các khái niệm cốt lõi được quy định như sau:"
+          ],
+          "bullets": [
+            "Nền tảng NEXUS: Hệ thống ứng dụng web, API dịch vụ, phòng đấu giá thời gian thực qua WebSocket và hạ tầng trưng bày sản phẩm 3D WebGL.",
+            "Tài khoản Ký quỹ (Escrow): Sổ cái lưu giữ tạm thời do NEXUS vận hành nhằm bảo toàn tiền thanh toán đơn hàng và tiền đặt cọc đấu giá cho đến khi hoàn tất nghĩa vụ giao dịch.",
+            "Đơn hàng Mua ngay: Giao dịch mua hàng trực tiếp theo giá niêm yết từ một hoặc nhiều gian hàng đã được xác thực trên NEXUS.",
+            "Phiên Đấu giá Trực tuyến 3D: Phiên trả giá theo thời gian thực với giá khởi điểm, bước giá tối thiểu, điều kiện giá sàn và cơ chế gia hạn chống trả giá phút chót (anti-sniping)."
+          ]
+        },
+        {
+          "number": "Điều 2",
+          "title": "Đăng ký tài khoản, Định danh & Bảo mật truy cập",
+          "paragraphs": [
+            "Dịch vụ của NEXUS chỉ dành cho cá nhân từ đủ 18 tuổi trở lên có đầy đủ năng lực hành vi dân sự hoặc tổ chức, doanh nghiệp được thành lập hợp pháp theo quy định pháp luật. Trong quá trình đăng ký, Người dùng có nghĩa vụ kê khai trung thực thông tin liên hệ và hoàn tất xác thực mã OTP qua email.",
+            "Chủ tài khoản chịu hoàn toàn trách nhiệm bảo mật mật khẩu, mã xác thực OTP và mọi thao tác phát sinh từ phiên đăng nhập hợp lệ của mình."
+          ],
+          "bullets": [
+            "Nghiêm cấm tạo nhiều tài khoản ảo nhằm trục lợi khuyến mãi, lách chế tài khóa tài khoản hoặc thông đồng đẩy giá (shill bidding) trong đấu giá.",
+            "Nghiêm cấm chia sẻ, chuyển nhượng trái phép tài khoản hoặc mạo danh Nhân viên hỗ trợ, Quản trị viên hay Gian hàng chính hãng của NEXUS.",
+            "NEXUS có quyền yêu cầu bổ sung hồ sơ định danh (KYC) trước khi phê duyệt quyền Người bán, rút tiền giá trị lớn hoặc tham gia các lô đấu giá đặc biệt."
+          ]
+        },
+        {
+          "number": "Điều 3",
+          "title": "Quy trình Giao dịch Mua bán & Cơ chế Ký quỹ (Escrow)",
+          "paragraphs": [
+            "NEXUS hỗ trợ đa dạng phương thức thanh toán hợp lệ bao gồm cổng thanh toán PayOS VietQR, Ví nội bộ NEXUS Wallet và thanh toán khi nhận hàng (COD) theo hạn mức quy định. Đối với mọi giao dịch trả trước, NEXUS áp dụng cơ chế bảo vệ Escrow để bảo vệ đồng thời quyền lợi của Người mua và Người bán chân chính.",
+            "Khoản tiền thanh toán được giữ an toàn trong tài khoản Ký quỹ suốt thời gian Người bán đóng gói, bàn giao vận chuyển qua Giao Hàng Nhanh (GHN) hoặc đơn vị vận chuyển liên kết."
+          ],
+          "bullets": [
+            "Giải ngân Ký quỹ: Tiền hàng chỉ được ghi nhận vào số dư khả dụng của Người bán sau khi Người mua bấm xác nhận đã nhận hàng nguyên vẹn hoặc hết thời hạn khiếu nại sau giao hàng.",
+            "Minh bạch phí dịch vụ: Phí hoa hồng sàn, phí xử lý thanh toán và cước vận chuyển được hiển thị công khai trước bước xác nhận đơn và trong bảng đối soát tài chính của Người bán.",
+            "Cấm giao dịch ngoài luồng: Nghiêm cấm hành vi lôi kéo chuyển khoản trực tiếp ngoài hệ thống nhằm né tránh bảo vệ Escrow và quy chế sàn."
+          ]
+        },
+        {
+          "number": "Điều 4",
+          "title": "Quy chế Đấu giá Trực tuyến 3D, Đặt cọc & Thanh toán trúng đấu giá",
+          "paragraphs": [
+            "NEXUS vận hành sàn đấu giá 3D thời gian thực đồng bộ qua kết nối WebSocket tốc độ cao. Để tham gia trả giá hợp lệ, tài khoản NEXUS Wallet của Người dùng phải có đủ số dư khả dụng đáp ứng mức tiền đặt cọc (ký quỹ) quy định của từng lô hàng.",
+            "Mọi lệnh trả giá đã gửi lên hệ thống có giá trị pháp lý cuối cùng, không thể tự ý hủy bỏ và được ghi nhận thứ tự chính xác theo đồng hồ máy chủ trung tâm của NEXUS."
+          ],
+          "bullets": [
+            "Khóa tiền đặt cọc: Ngay khi đặt giá hợp lệ, khoản tiền cọc tương ứng sẽ được tạm khóa trong Escrow và tự động mở khóa nếu có người trả giá cao hơn và bạn không phải người thắng cuối cùng.",
+            "Gia hạn chống sniping: Các lượt trả giá xuất hiện trong những giây cuối cùng của phiên sẽ tự động gia hạn thêm thời gian đếm ngược theo quy chế phòng đấu giá để đảm bảo cạnh tranh công bằng.",
+            "Nghĩa vụ thanh toán khi thắng: Người trả giá cao nhất hợp lệ khi kết thúc phiên bắt buộc phải hoàn tất thanh toán phần giá trị còn lại trong thời hạn quy định.",
+            "Xử lý vi phạm bỏ cọc: Trường hợp thắng đấu giá nhưng không thanh toán đúng hạn được xem là vi phạm cam kết, dẫn đến tịch thu tiền cọc đấu giá, trừ điểm uy tín và có thể bị tạm khóa quyền đấu giá."
+          ]
+        },
+        {
+          "number": "Điều 5",
+          "title": "Nghĩa vụ Người bán, Tính xác thực & Hàng hóa cấm",
+          "paragraphs": [
+            "Người dùng được cấp quyền Kênh Người Bán chịu trách nhiệm toàn diện về nguồn gốc xuất xứ, chất lượng, quyền sở hữu trí tuệ và tính hợp pháp của mọi sản phẩm đăng bán hoặc ký gửi đấu giá.",
+            "Thông số kỹ thuật, giá bán, tồn kho, mô hình 3D, hình ảnh thực tế và tình trạng sản phẩm phải phản ánh trung thực vật phẩm được giao đến tay Người mua."
+          ],
+          "bullets": [
+            "Hàng hóa nghiêm cấm: Hàng giả, hàng nhái, hàng xâm phạm bản quyền/nhãn hiệu, tài sản phi pháp, vũ khí, chất cấm, hóa chất nguy hiểm và các mặt hàng pháp luật Việt Nam cấm lưu thông.",
+            "Cam kết giao vận đúng hạn: Người bán phải xác nhận đơn, xuất vận đơn hợp lệ và bàn giao bưu kiện cho đơn vị vận chuyển trong khung thời gian cam kết.",
+            "Chống thao túng: Hành vi tạo đơn ảo, đánh giá giả mạo, tự đấu giá đẩy giá sản phẩm của chính mình sẽ bị gỡ bỏ gian hàng và phong tỏa dòng tiền để xử lý."
+          ]
+        },
+        {
+          "number": "Điều 6",
+          "title": "Giao nhận, Kiểm tra, Đổi trả & Giải quyết Tranh chấp",
+          "paragraphs": [
+            "Khi nhận bưu kiện, Người mua được khuyến nghị quay video mở hộp liền mạch, thể hiện rõ mã vận đơn còn nguyên niêm phong và tình trạng sản phẩm bên trong. Đây là căn cứ chứng cứ quan trọng nhất khi phát sinh đối soát.",
+            "Nếu hàng hóa bị hư hỏng do vận chuyển, thiếu phụ kiện, sai mẫu mã hoặc không đúng mô tả, Người mua có quyền mở yêu cầu hoàn trả/tranh chấp trước khi khoản tiền Escrow được giải ngân."
+          ],
+          "bullets": [
+            "Đóng băng Escrow: Ngay khi tranh chấp hợp lệ được tiếp nhận, khoản thanh toán của đơn hàng sẽ bị tạm giữ cho đến khi có kết luận xử lý cuối cùng.",
+            "Phân xử khách quan: Bộ phận Hỗ trợ & Điều phối viên NEXUS sẽ đối chiếu nhật ký hệ thống, hành trình vận đơn, lịch sử chat và bằng chứng video để đưa ra quyết định hoàn tiền toàn phần, hoàn một phần hoặc giải ngân.",
+            "Quy định hoàn hàng: Hàng hoàn trả theo quyết định chấp thuận phải giữ nguyên hiện trạng, đầy đủ phụ kiện, tem niêm phong và gửi lại đúng thời hạn hướng dẫn."
+          ]
+        },
+        {
+          "number": "Điều 7",
+          "title": "Hệ thống Điểm Uy tín & Chế tài Xử lý Vi phạm",
+          "paragraphs": [
+            "NEXUS áp dụng thang Điểm Uy tín nhằm khuyến khích văn hóa giao dịch văn minh và minh bạch. Các giao dịch hoàn tất đúng hẹn và đánh giá tích cực giúp gia tăng thứ hạng tin cậy; ngược lại, hành vi hủy đơn vô lý, bùng cọc hoặc vi phạm quy chế sẽ bị trừ điểm.",
+            "Tùy theo mức độ nghiêm trọng và tần suất tái phạm, Ban Quản trị NEXUS có quyền áp dụng các biện pháp chế tài phù hợp nhằm bảo vệ cộng đồng người dùng."
+          ],
+          "bullets": [
+            "Nhắc nhở & Gỡ nội dung: Gỡ bỏ sản phẩm vi phạm, thu hồi nhãn nổi bật hoặc hủy tư cách tham gia chương trình xu hướng.",
+            "Giới hạn tính năng: Tạm đình chỉ quyền trả giá đấu giá, vô hiệu hóa thanh toán COD hoặc tạm ẩn gian hàng.",
+            "Khóa tài khoản & Tạm giữ số dư: Chấm dứt quyền truy cập vĩnh viễn đối với hành vi gian lận có tổ chức và tạm giữ khoản tiền liên quan để bồi hoàn cho bên bị thiệt hại."
+          ]
+        },
+        {
+          "number": "Điều 8",
+          "title": "Giới hạn Trách nhiệm, Sở hữu Trí tuệ & Luật Áp dụng",
+          "paragraphs": [
+            "Toàn bộ nhãn hiệu NEXUS, thiết kế giao diện, mã nguồn, công nghệ trình diễn 3D WebGL và hệ thống văn bản quy chế thuộc quyền sở hữu trí tuệ hợp pháp của NEXUS. Nghiêm cấm mọi hành vi sao chép, thu thập dữ liệu tự động (scraping) hoặc khai thác trái phép.",
+            "NEXUS đóng vai trò đơn vị trung gian cung cấp hạ tầng thương mại điện tử và đấu giá trực tuyến, không chịu trách nhiệm đối với thiệt hại gián tiếp phát sinh từ sự kiện bất khả kháng, gián đoạn hạ tầng viễn thông bên thứ ba hoặc thông tin sai lệch ngoài phạm vi kiểm soát hợp lý. Quy chế này được điều chỉnh bởi pháp luật Việt Nam; mọi tranh chấp không thể thương lượng sẽ được giải quyết tại cơ quan tài phán có thẩm quyền. NEXUS có quyền cập nhật Quy chế và thông báo công khai qua hệ thống hoặc email đăng ký."
+          ],
+          "bullets": [
+            "Việc tiếp tục sử dụng nền tảng sau ngày Quy chế sửa đổi có hiệu lực đồng nghĩa với việc Người dùng chấp thuận phiên bản cập nhật.",
+            "Nếu bất kỳ điều khoản nào bị cơ quan có thẩm quyền tuyên vô hiệu, các điều khoản còn lại vẫn giữ nguyên giá trị thi hành."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Chính sách Bảo vệ Dữ liệu Cá nhân & Quyền riêng tư",
+      "subtitle": "Quy định minh bạch về cách NEXUS thu thập, xử lý, mã hóa, chia sẻ có kiểm soát và bảo vệ thông tin cá nhân của Người dùng trên toàn bộ dịch vụ sàn TMĐT, Ví điện tử và Đấu giá 3D.",
+      "docCode": "NX-2026/CS-BM",
+      "version": "v2.4",
+      "effectiveDate": "01/01/2026",
+      "highlights": [
+        {
+          "title": "Cam kết không mua bán dữ liệu",
+          "description": "NEXUS tuyệt đối không bán, cho thuê hoặc trao đổi hồ sơ cá nhân, số điện thoại hay lịch sử mua sắm của Người dùng cho bên môi giới quảng cáo."
+        },
+        {
+          "title": "Mã hóa truyền tải & Phân quyền chặt chẽ",
+          "description": "Mọi phiên đăng nhập, mã OTP và giao dịch thanh toán được bảo vệ bằng mã hóa TLS, băm mật khẩu một chiều và kiểm soát truy cập theo vai trò."
+        },
+        {
+          "title": "Giới hạn đúng mục đích vận hành",
+          "description": "Dữ liệu chỉ phục vụ định danh, xử lý đơn hàng, giao nhận vận chuyển, thanh toán ký quỹ, chống gian lận đấu giá và tuân thủ pháp luật."
+        },
+        {
+          "title": "Đầy đủ quyền kiểm soát của chủ thể dữ liệu",
+          "description": "Người dùng có quyền truy cập, chỉnh sửa thông tin, tùy chỉnh thông báo hoặc yêu cầu xóa dữ liệu theo quy định hiện hành."
+        }
+      ],
+      "sections": [
+        {
+          "number": "Điều 1",
+          "title": "Đơn vị Kiểm soát Dữ liệu & Phạm vi Áp dụng",
+          "paragraphs": [
+            "Chính sách Bảo vệ Dữ liệu Cá nhân & Quyền riêng tư này ('Chính sách bảo mật') công bố cách thức Sàn Thương mại điện tử & Đấu giá Trực tuyến NEXUS ('NEXUS'), dưới sự điều hành trực tiếp của Giám đốc Jos Nguyễn, thu thập và bảo vệ dữ liệu của Khách vãng lai, Người mua, Người bán và Người dùng dịch vụ hỗ trợ.",
+            "Chính sách này áp dụng thống nhất trên toàn bộ cổng thông tin web, luồng đăng ký tài khoản, giỏ hàng, thanh toán PayOS/NEXUS Wallet, hệ thống chat và phòng đấu giá 3D."
+          ],
+          "bullets": [
+            "Khi đăng ký tài khoản và đánh dấu xác nhận đồng ý, Người dùng đồng ý cho phép NEXUS xử lý dữ liệu trong đúng phạm vi và mục đích đã nêu.",
+            "Chính sách được xây dựng phù hợp với các quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân và an toàn thông tin thương mại điện tử."
+          ]
+        },
+        {
+          "number": "Điều 2",
+          "title": "Các loại Dữ liệu Cá nhân được Thu thập",
+          "paragraphs": [
+            "NEXUS áp dụng nguyên tắc tối thiểu hóa dữ liệu: chỉ thu thập những trường thông tin thật sự cần thiết để xác thực danh tính, thực hiện hợp đồng mua bán/đấu giá và bảo vệ an toàn tài khoản.",
+            "Tùy theo vai trò và thao tác sử dụng dịch vụ, dữ liệu thu thập bao gồm:"
+          ],
+          "bullets": [
+            "Thông tin Định danh & Liên hệ: Họ và tên, địa chỉ email đã xác thực, số điện thoại, ảnh đại diện và địa chỉ giao nhận hàng (Tỉnh/Thành, Quận/Huyện, Phường/Xã, số nhà).",
+            "Hồ sơ Xác minh Người bán (KYC): Tên gian hàng, email kinh doanh, số giấy tờ định danh và tài liệu chứng minh hợp lệ khi nâng cấp tài khoản Seller.",
+            "Dữ liệu Tài chính & Ký quỹ: Số dư NEXUS Wallet, lịch sử khóa/mở cọc đấu giá, mã đối soát PayOS VietQR, thông tin tài khoản nhận thanh toán và hóa đơn (NEXUS không lưu trữ số thẻ ngân hàng gốc hay mã PIN).",
+            "Nhật ký Vận hành & Bảo mật: Thời điểm trả giá, nội dung chat hỗ trợ/tranh chấp, hình ảnh/video khiếu nại, địa chỉ IP, thông tin trình duyệt và nhật ký kiểm toán hệ thống."
+          ]
+        },
+        {
+          "number": "Điều 3",
+          "title": "Mục đích & Cơ sở Pháp lý Xử lý Dữ liệu",
+          "paragraphs": [
+            "Mọi hoạt động xử lý dữ liệu tại NEXUS đều dựa trên cơ sở thực hiện hợp đồng dịch vụ với Người dùng, tuân thủ nghĩa vụ pháp lý, bảo vệ lợi ích hợp pháp về an ninh hệ thống hoặc sự đồng thuận rõ ràng của chủ thể dữ liệu.",
+            "Cụ thể, dữ liệu cá nhân được sử dụng cho các mục đích sau:"
+          ],
+          "bullets": [
+            "Xác thực đăng ký qua OTP email, duy trì phiên đăng nhập an toàn, phòng chống đánh cắp tài khoản và bảo vệ lệnh rút tiền.",
+            "Xử lý thanh toán giỏ hàng, tạm giữ và giải ngân Escrow, tính cước vận chuyển và đồng bộ trạng thái đấu giá theo thời gian thực.",
+            "Khởi tạo vận đơn giao hàng, gửi thông báo biến động đơn hàng/đấu giá và phân xử công bằng các tranh chấp sau bán hàng.",
+            "Phát hiện hành vi bất thường như thông đồng đẩy giá, tạo tài khoản ảo, phát tán nội dung vi phạm hoặc gian lận thanh toán."
+          ]
+        },
+        {
+          "number": "Điều 4",
+          "title": "Chia sẻ Dữ liệu Có Kiểm soát với Đối tác Liên kết",
+          "paragraphs": [
+            "NEXUS chỉ cung cấp những thông tin tối thiểu cần thiết cho các đối tác tham gia trực tiếp vào chuỗi cung ứng giao dịch và vận hành hệ thống. Mọi đối tác đều bị ràng buộc nghĩa vụ bảo mật nghiêm ngặt.",
+            "Phạm vi chia sẻ giới hạn ở các nhóm đối tượng sau:"
+          ],
+          "bullets": [
+            "Bên đối tác trực tiếp trong giao dịch: Người bán nhận thông tin tên người nhận, số điện thoại và địa chỉ giao hàng của Người mua để đóng gói; Người mua xem được thông tin liên hệ chính thức của Gian hàng để bảo hành/hậu mãi.",
+            "Đơn vị Vận chuyển: Đối tác giao nhận như Giao Hàng Nhanh (GHN) tiếp nhận địa chỉ giao nhận, khối lượng bưu kiện và giá trị thu hộ (nếu có) để thực hiện giao hàng.",
+            "Cổng Thanh toán & Ngân hàng: Đơn vị trung gian thanh toán như PayOS nhận mã tham chiếu đơn hàng và số tiền để xác nhận giao dịch chuyển khoản VietQR.",
+            "Cơ quan Nhà nước có thẩm quyền: Cung cấp thông tin theo đúng trình tự pháp luật khi có yêu cầu chính thức bằng văn bản từ cơ quan chức năng."
+          ]
+        },
+        {
+          "number": "Điều 5",
+          "title": "An toàn Thông tin & Thời hạn Lưu trữ",
+          "paragraphs": [
+            "NEXUS triển khai nhiều lớp bảo vệ kỹ thuật và quy trình quản trị nội bộ nhằm ngăn chặn truy cập trái phép, rò rỉ, chỉnh sửa hoặc tiêu hủy dữ liệu ngoài ý muốn.",
+            "Dữ liệu được lưu trữ trong thời gian cần thiết để duy trì dịch vụ và đáp ứng thời hạn lưu trữ hồ sơ kế toán, thuế, đối soát tài chính và giải quyết khiếu nại theo luật định."
+          ],
+          "bullets": [
+            "Bảo mật Mật mã: Mật khẩu người dùng luôn được băm một chiều (không lưu dạng văn bản thuần); toàn bộ lưu lượng kết nối web và WebSocket được mã hóa qua HTTPS/WSS.",
+            "Kiểm soát Truy cập Nội bộ: Hệ thống quản trị Staff và Admin phân quyền chặt chẽ theo vai trò và ghi nhận nhật ký truy vết (audit log) đối với các tác vụ nhạy cảm.",
+            "Thời hạn Lưu trữ: Thông tin hồ sơ tồn tại trong suốt vòng đời tài khoản hoạt động; chứng từ giao dịch tài chính và ký quỹ được lưu giữ tối thiểu theo quy định pháp luật về kế toán và thương mại điện tử."
+          ]
+        },
+        {
+          "number": "Điều 6",
+          "title": "Quyền của Người dùng đối với Dữ liệu Cá nhân",
+          "paragraphs": [
+            "NEXUS tôn trọng quyền làm chủ dữ liệu của Người dùng và cung cấp công cụ tự quản lý trực tiếp trên tài khoản cùng kênh tiếp nhận yêu cầu chính thức.",
+            "Trừ các trường hợp pháp luật yêu cầu tiếp tục lưu giữ (như tranh chấp đang xử lý hoặc nghĩa vụ lưu trữ chứng từ tài chính), Người dùng có quyền:"
+          ],
+          "bullets": [
+            "Quyền Truy cập & Xem lại: Kiểm tra thông tin hồ sơ, sổ địa chỉ, lịch sử ví, đơn hàng và cấu hình thông báo ngay trong trang quản lý Buyer/Seller.",
+            "Quyền Chỉnh sửa: Cập nhật kịp thời các thông tin liên hệ, địa chỉ giao nhận hoặc dữ liệu gian hàng khi có thay đổi.",
+            "Quyền Rút lại Sự đồng ý: Tùy chỉnh tắt/bật các kênh thông báo email, push hoặc thông báo tiếp thị không bắt buộc.",
+            "Quyền Yêu cầu Xóa / Đóng tài khoản: Gửi yêu cầu khóa tài khoản hoặc xóa dữ liệu cá nhân qua email legal@nexus.vn hoặc tổng đài 1900 8822 sau khi hoàn tất mọi đơn hàng, phiên đấu giá và số dư ký quỹ."
+          ]
+        },
+        {
+          "number": "Điều 7",
+          "title": "Cookie, Bộ nhớ Trình duyệt & Cập nhật Chính sách",
+          "paragraphs": [
+            "NEXUS chỉ sử dụng cookie và bộ nhớ cục bộ thiết yếu nhằm duy trì phiên đăng nhập an toàn, ghi nhớ ngôn ngữ hiển thị (Tiếng Việt / English) và giữ trạng thái giỏ hàng xuyên suốt quá trình mua sắm.",
+            "Nền tảng không sử dụng trình theo dõi quảng cáo xâm phạm quyền riêng tư liên trang. Khi có điều chỉnh quan trọng đối với Chính sách bảo mật, NEXUS sẽ cập nhật ngày hiệu lực, nâng số phiên bản và thông báo tới Người dùng qua hệ thống hoặc email."
+          ],
+          "bullets": [
+            "Mọi thắc mắc về bảo mật, yêu cầu trích xuất hoặc phản ánh sự cố dữ liệu, vui lòng liên hệ Bộ phận Pháp chế & Bảo mật NEXUS qua legal@nexus.vn hoặc Hotline 1900 8822.",
+            "Mọi khiếu nại liên quan đến quyền riêng tư được tiếp nhận và xử lý kịp thời dưới sự giám sát của Giám đốc Điều hành Jos Nguyễn."
+          ]
+        }
+      ]
+    }
   }
 }

@@ -82,8 +82,6 @@
     "switchToBuyer": "Switch to Buyer Mode",
     "helpCenter": "Help Center",
     "backToHome": "Back to Home",
-    "downloadApp": "Download App",
-    "downloadAppShort": "Get App",
     "connect": "Connect:",
     "hotline": "24/7 Hotline",
     "noNotifications": "You have no notifications yet.",
@@ -97,7 +95,6 @@
     "becomeSellerTitle": "Register to become a Seller",
     "on": "ON",
     "off": "OFF",
-    "scanQrToDownload": "Scan QR code to download NEXUS App",
     "trending": "Trending:",
     "searchFullPlaceholder": "Search 50,000+ tech products, gear, art, or live auctions…",
     "floors": {

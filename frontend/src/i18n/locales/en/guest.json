@@ -459,5 +459,284 @@
     "termsDesc": "Trading regulations, escrow protection rules, reputation scoring, and participant obligations.",
     "privacyTitle": "Privacy Policy",
     "privacyDesc": "Our commitment to protecting personal data, payment information, and user privacy."
+  },
+  "legalDocs": {
+    "shared": {
+      "officialBadge": "OFFICIAL GOVERNANCE DOCUMENT",
+      "docCodeLabel": "Document ID",
+      "versionLabel": "Version",
+      "effectiveLabel": "Effective Date",
+      "issuerLabel": "Issuing Authority",
+      "issuerValue": "NEXUS E-Commerce & Live Auction Platform",
+      "tocLabel": "Quick Navigation",
+      "summaryHeading": "Executive Commitments",
+      "legalSupportLabel": "Legal & Compliance Desk",
+      "legalSupportEmail": "legal@nexus.vn",
+      "legalSupportHotline": "24/7 Support Hotline: 1900 8822",
+      "integrityNote": "Digitally promulgated and archived in the NEXUS Governance Registry. Binding upon registration and platform use.",
+      "signatoryTitle": "Executive Director",
+      "signatoryName": "Jos Nguyen",
+      "signatoryOrg": "NEXUS PLATFORM GOVERNANCE BOARD",
+      "stampRingTop": "NEXUS E-COMMERCE PLATFORM",
+      "stampRingBottom": "OFFICIAL GOVERNANCE SEAL",
+      "stampCenterStatus": "PROMULGATED",
+      "stampCenterYear": "2026",
+      "switchToTerms": "View Terms of Use & Platform Rules",
+      "switchToPrivacy": "View Privacy Policy",
+      "backToRegister": "Back to Registration",
+      "backToHome": "Back to Home"
+    },
+    "terms": {
+      "title": "Terms of Use & Platform Operating Rules",
+      "subtitle": "Governing multi-shop marketplace commerce, escrow settlement, 3D live auctions, seller compliance, and dispute arbitration on NEXUS.",
+      "docCode": "NX-2026/TC-ECOM",
+      "version": "v2.4",
+      "effectiveDate": "January 01, 2026",
+      "highlights": [
+        {
+          "title": "100% Escrow Settlement Protection",
+          "description": "Buyer funds are safeguarded in NEXUS Escrow and released to the Seller only after delivery confirmation or expiry of the inspection window."
+        },
+        {
+          "title": "Binding 3D Live Auction Rules",
+          "description": "Every bid placed during a live auction requires verified wallet deposit locking and constitutes a legally binding purchase commitment."
+        },
+        {
+          "title": "Verified Sellers & Media Authenticity",
+          "description": "Sellers undergo identity review, must publish truthful product specifications, and are strictly prohibited from listing counterfeit or illegal goods."
+        },
+        {
+          "title": "48-Hour Fair Dispute Arbitration",
+          "description": "Buyers and Sellers may open after-sales disputes with unboxing video evidence for impartial review and settlement by NEXUS Staff."
+        }
+      ],
+      "sections": [
+        {
+          "number": "Article 1",
+          "title": "Scope of Application & Definitions",
+          "paragraphs": [
+            "These Terms of Use and Platform Operating Rules ('Terms') constitute a legally binding agreement between you ('User', 'Buyer', or 'Seller') and the NEXUS E-Commerce & Live Auction Platform ('NEXUS'), overseen by Executive Director Jos Nguyen. By creating an account, browsing listings, placing bids, or completing any transaction on NEXUS, you acknowledge that you have read, understood, and unconditionally accepted these Terms.",
+            "For consistency across all marketplace and auction services, key operational terms are defined as follows:"
+          ],
+          "bullets": [
+            "Platform: The NEXUS web application, APIs, WebSocket real-time auction rooms, and 3D WebGL showcase infrastructure.",
+            "Escrow Account: The designated holding ledger managed by NEXUS where buyer order payments and auction participation deposits are securely retained pending fulfillment milestones.",
+            "Buy Now Order: A direct fixed-price purchase from one or more verified multi-shop storefronts on NEXUS.",
+            "Live 3D Auction Lot: A curated item presented in real-time bidding rooms with defined starting price, bid increment, reserve conditions, and anti-sniping extension windows."
+          ]
+        },
+        {
+          "number": "Article 2",
+          "title": "Account Registration, Eligibility & Security",
+          "paragraphs": [
+            "Membership on NEXUS is reserved for individuals aged 18 years or older with full civil legal capacity, as well as legally incorporated businesses authorized to conduct commerce under applicable law. During registration, Users must provide accurate, complete, and verifiable contact details and complete email OTP verification.",
+            "Each individual or legal entity is responsible for safeguarding their login credentials, one-time verification codes, and linked payment authorizations. Any action executed through an authenticated session is deemed legally authorized by the account holder."
+          ],
+          "bullets": [
+            "Users may not register multiple accounts to manipulate promotions, bypass account restrictions, or engage in coordinated shill bidding.",
+            "Account sharing, unauthorized credential transfer, or impersonation of NEXUS Staff, Administrators, or verified Shops is strictly prohibited.",
+            "NEXUS reserves the right to request supplementary KYC identity verification before activating Seller privileges, high-value wallet withdrawals, or premium auction participation."
+          ]
+        },
+        {
+          "number": "Article 3",
+          "title": "Marketplace Commerce & Escrow Payment Protection",
+          "paragraphs": [
+            "NEXUS integrates multiple regulated payment channels including PayOS VietQR, the internal NEXUS Wallet, and eligible Cash-on-Delivery (COD) arrangements. Regardless of the prepaid method selected, NEXUS operates an Escrow protection model designed to protect both Buyers and legitimate Sellers.",
+            "Funds paid for prepaid orders remain locked in Escrow while the Seller prepares, hands over, and delivers the parcel via supported carriers such as GHN Express or NEXUS Secure Cargo."
+          ],
+          "bullets": [
+            "Escrow Release: Order proceeds are credited to the Seller's ledger only after the Buyer confirms satisfactory receipt or the post-delivery inspection period expires without an open dispute.",
+            "Platform Commission & Fees: Applicable service commissions, payment processing fees, and shipping charges are transparently itemized prior to order confirmation and in Seller settlement statements.",
+            "Anti-Circumvention: Users are strictly forbidden from soliciting off-platform payments or direct bank transfers to bypass Escrow protection or platform fees."
+          ]
+        },
+        {
+          "number": "Article 4",
+          "title": "3D Live Auction Rules, Deposits & Award Settlement",
+          "paragraphs": [
+            "NEXUS provides real-time interactive 3D auction halls synchronized via high-availability WebSocket channels. Participation in live bidding requires sufficient available balance in the User's NEXUS Wallet to satisfy the lot's security deposit requirement.",
+            "All bids are final, irrevocable, and timestamped by the NEXUS authoritative server clock. Local device latency does not invalidate server-recorded bid ordering."
+          ],
+          "bullets": [
+            "Deposit Locking: Upon placing an eligible bid, the required auction deposit is temporarily locked in Escrow and automatically released if you are outbid and do not win the lot.",
+            "Anti-Sniping Extension: Bids submitted within the closing seconds of a lot automatically extend the countdown timer in accordance with the published auction room schedule to guarantee fair competition.",
+            "Winner Settlement Obligation: The highest valid bidder at lot close must complete checkout and remaining balance settlement within the designated award window.",
+            "Default & Forfeiture: Failure to pay for a won auction lot within the settlement deadline constitutes default, resulting in forfeiture of the auction deposit, reputation deduction, and potential bidding suspension."
+          ]
+        },
+        {
+          "number": "Article 5",
+          "title": "Seller Obligations, Product Authenticity & Prohibited Conduct",
+          "paragraphs": [
+            "Users approved for Seller Center access assume full legal and commercial responsibility for the origin, quality, intellectual property compliance, and safety of every listed product or consigned auction lot.",
+            "Descriptions, pricing, stock counts, 3D visual assets, and condition grades must accurately represent the physical item delivered to the Buyer."
+          ],
+          "bullets": [
+            "Prohibited Goods: Counterfeit items, stolen property, illegal weapons, controlled substances, hazardous materials, pirated digital goods, and items infringing third-party trademarks or copyrights are strictly banned.",
+            "Fulfillment SLA: Sellers must confirm orders, print valid waybills, and hand parcels over to logistics partners within the published dispatch window.",
+            "Prohibited Manipulation: Price gouging, fake reviews, order brushing, and bid manipulation by Sellers or affiliated accounts trigger immediate listing removal and escrow freeze."
+          ]
+        },
+        {
+          "number": "Article 6",
+          "title": "Shipping, Inspection, Returns & After-Sales Disputes",
+          "paragraphs": [
+            "Upon delivery, Buyers are strongly advised to record a continuous, unedited unboxing video showing the sealed shipping label and product condition. Video documentation serves as primary evidentiary proof during after-sales review.",
+            "If an item arrives damaged, incomplete, defective, or materially different from its listing description, the Buyer may submit a formal return/refund or dispute ticket prior to Escrow release."
+          ],
+          "bullets": [
+            "Escrow Freeze: Filing a valid dispute immediately pauses payout to the Seller until NEXUS Support Staff complete their investigation.",
+            "Impartial Arbitration: Assigned Staff review order logs, courier tracking, chat transcripts, and uploaded media before issuing a binding full refund, partial adjustment, or release decision.",
+            "Return Logistics: Approved returns must be shipped back in original condition with all accessories and serial tags intact within the instructed timeframe."
+          ]
+        },
+        {
+          "number": "Article 7",
+          "title": "Reputation Scoring & Enforcement Sanctions",
+          "paragraphs": [
+            "NEXUS maintains a dynamic Reputation Score for marketplace participants to promote transparent, trustworthy commerce. Verified completions and positive reviews increase standing, whereas verified breaches reduce trust tier.",
+            "Depending on severity and recurrence, NEXUS Governance may apply graduated or immediate enforcement measures without prior warning in cases of fraud or safety risk."
+          ],
+          "bullets": [
+            "Warning & Listing Removal: Removal of non-compliant listings, promotional tags, or trending placements.",
+            "Feature Restriction: Temporary suspension of live auction bidding, COD privileges, or Seller store visibility.",
+            "Account Termination & Balance Hold: Permanent account suspension and temporary hold of disputed funds for statutory settlement or victim compensation."
+          ]
+        },
+        {
+          "number": "Article 8",
+          "title": "Limitation of Liability, Intellectual Property & Governing Law",
+          "paragraphs": [
+            "All trademarks, interface designs, 3D showcase frameworks, software code, and governance documents on NEXUS are the exclusive intellectual property of NEXUS or its licensors. Unauthorized scraping, reverse engineering, or automated abuse is strictly prohibited.",
+            "NEXUS acts as an intermediary e-commerce and auction infrastructure provider and shall not be held liable for indirect damages arising from force majeure events, third-party network outages, or user misrepresentations beyond statutory escrow obligations. These Terms are governed by the laws of Vietnam; any unresolved disputes shall be referred to competent courts or commercial arbitration in accordance with law. NEXUS may update these Terms from time to time and notify Users via platform announcements or email."
+          ],
+          "bullets": [
+            "Continued access to NEXUS after the effective date of revised Terms constitutes acceptance of the updated rules.",
+            "If any provision of these Terms is deemed invalid by a competent authority, the remaining provisions remain in full force and effect."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Personal Data Protection & Privacy Policy",
+      "subtitle": "Outlining how NEXUS collects, processes, encrypts, shares, and safeguards user personal information across marketplace, wallet, and live auction services.",
+      "docCode": "NX-2026/PP-DATA",
+      "version": "v2.4",
+      "effectiveDate": "January 01, 2026",
+      "highlights": [
+        {
+          "title": "Zero Sale of Personal Data",
+          "description": "NEXUS never sells, rents, or trades user personal profiles, contact details, or transaction histories to external marketing brokers."
+        },
+        {
+          "title": "End-to-End Transport & Credential Security",
+          "description": "Sensitive sessions, OTP tokens, and payment webhooks are protected via TLS encryption, cryptographic hashing, and strict role-based access control."
+        },
+        {
+          "title": "Strict Purpose Limitation",
+          "description": "Personal information is processed solely for account verification, order delivery, escrow settlement, auction integrity, and regulatory compliance."
+        },
+        {
+          "title": "Full User Privacy Rights",
+          "description": "Users retain full rights to inspect, update, export, restrict, or request deletion of their personal data subject to statutory retention rules."
+        }
+      ],
+      "sections": [
+        {
+          "number": "Article 1",
+          "title": "Data Controller & Scope of Policy",
+          "paragraphs": [
+            "This Personal Data Protection & Privacy Policy ('Privacy Policy') explains how the NEXUS E-Commerce & Live Auction Platform ('NEXUS'), under the executive governance of Director Jos Nguyen, handles personal data of Guests, Buyers, Sellers, and Support Users.",
+            "This Policy applies across all NEXUS portals, registration workflows, shopping carts, PayOS/Wallet payments, real-time chat, and 3D live auction rooms."
+          ],
+          "bullets": [
+            "By registering an account and checking the consent box, you expressly consent to the collection and processing of your data strictly within the scope described herein.",
+            "This Policy aligns with prevailing personal data protection regulations and e-commerce security standards."
+          ]
+        },
+        {
+          "number": "Article 2",
+          "title": "Categories of Personal Data We Collect",
+          "paragraphs": [
+            "We collect only the minimum categories of information necessary to verify identity, execute commercial contracts, prevent fraud, and deliver reliable customer support.",
+            "Depending on your role and actions on NEXUS, collected data includes:"
+          ],
+          "bullets": [
+            "Identity & Contact Data: Full name, verified email address, phone number, avatar image, and recipient shipping addresses (province, district, ward, street).",
+            "Seller Verification (KYC) Data: Store name, business contact email, identity document numbers, and verification proofs uploaded during Seller onboarding.",
+            "Financial & Escrow Metadata: NEXUS Wallet balances, deposit locks, PayOS VietQR transaction references, payout bank details, and order invoices (NEXUS does not store raw bank card numbers or PINs).",
+            "Operational & Security Logs: Bid timestamps, order/dispute chat messages, uploaded proof media, IP addresses, browser metadata, and audit logs for security monitoring."
+          ]
+        },
+        {
+          "number": "Article 3",
+          "title": "Purposes & Legal Bases of Processing",
+          "paragraphs": [
+            "Every processing activity on NEXUS relies on a clear legal basis—primarily performance of the user contract, compliance with statutory obligations, protection of legitimate platform integrity, or explicit user consent.",
+            "Specifically, NEXUS processes personal data to:"
+          ],
+          "bullets": [
+            "Authenticate accounts, issue email OTP verification codes, prevent credential stuffing, and safeguard wallet withdrawals.",
+            "Process shopping cart checkouts, lock/release Escrow funds, calculate shipping fees, and synchronize live auction bids in real time.",
+            "Generate shipping waybills, transmit tracking updates, and mediate after-sales return/refund disputes fairly.",
+            "Detect shill bidding, duplicate abuse accounts, prohibited content, and anomalous financial transactions."
+          ]
+        },
+        {
+          "number": "Article 4",
+          "title": "Controlled Data Sharing & Authorized Partners",
+          "paragraphs": [
+            "NEXUS enforces strict data minimization when sharing information with external partners. Third parties receive only the exact data fields required to perform their designated operational task.",
+            "Data may be shared strictly with the following categories of recipients:"
+          ],
+          "bullets": [
+            "Transaction Counterparties: Sellers receive the Buyer's recipient name, phone number, and delivery address solely to pack and ship confirmed orders; Buyers receive verified Shop contact details for after-sales care.",
+            "Logistics Providers: Delivery partners such as Giao Hang Nhanh (GHN) receive shipping coordinates and parcel weight/COD details to execute physical delivery.",
+            "Payment & Banking Gateways: Regulated payment processors such as PayOS receive order reference codes and settlement amounts to verify VietQR transfers.",
+            "Competent Legal Authorities: Disclosures made strictly pursuant to valid subpoenas, court orders, or statutory regulatory investigations."
+          ]
+        },
+        {
+          "number": "Article 5",
+          "title": "Information Security & Data Retention",
+          "paragraphs": [
+            "NEXUS maintains layered technical and organizational safeguards designed to prevent unauthorized access, alteration, disclosure, or destruction of user data.",
+            "Personal data is retained only for as long as necessary to fulfill active service relationships and comply with mandatory accounting, tax, anti-fraud, and dispute-resolution statutes."
+          ],
+          "bullets": [
+            "Cryptographic Protection: Passwords are never stored in plaintext and are protected with modern one-way hashing; all client-server traffic uses encrypted HTTPS/WSS channels.",
+            "Access Segregation: Staff and Admin operational consoles enforce strict role-based permissions and immutable audit trails for sensitive actions.",
+            "Retention Schedule: Active profile data persists while your account remains open; completed financial, escrow, and tax-related transaction records are archived for the minimum period required by law."
+          ]
+        },
+        {
+          "number": "Article 6",
+          "title": "Your Data Rights & Privacy Controls",
+          "paragraphs": [
+            "NEXUS respects your ownership over your personal information and provides self-service controls alongside dedicated support channels to exercise your legal rights.",
+            "Subject to applicable legal exceptions (such as pending escrow disputes or statutory financial archiving), you have the right to:"
+          ],
+          "bullets": [
+            "Access & Review: View your profile, shipping addresses, wallet ledger, order history, and notification preferences directly inside your Buyer or Seller portal.",
+            "Rectification: Update inaccurate contact information, delivery addresses, or store metadata at any time.",
+            "Consent Withdrawal & Opt-Out: Customize email, push, and in-app notification preferences or withdraw optional promotional consent.",
+            "Account Closure & Deletion Request: Request account deactivation or personal data erasure via legal@nexus.vn or Hotline 1900 8822 once all active orders, auctions, and escrow balances are settled."
+          ]
+        },
+        {
+          "number": "Article 7",
+          "title": "Cookies, Local Storage & Policy Amendments",
+          "paragraphs": [
+            "NEXUS uses essential session cookies and browser storage solely to maintain secure authentication state, remember your preferred interface language (Vietnamese/English), and preserve shopping cart continuity.",
+            "We do not deploy intrusive cross-site advertising trackers. When material updates are made to this Privacy Policy, NEXUS will publish the revised effective date, increment the governance version number, and notify registered users through platform alerts or email."
+          ],
+          "bullets": [
+            "For privacy inquiries, data access requests, or security incident reports, contact the NEXUS Legal & Privacy Desk at legal@nexus.vn or Hotline 1900 8822.",
+            "All privacy complaints are acknowledged and investigated promptly under the supervision of Executive Director Jos Nguyen."
+          ]
+        }
+      ]
+    }
   }
 }

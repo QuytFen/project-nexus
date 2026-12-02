@@ -1,0 +1,244 @@
+name: Deploy Production
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target services to deploy'
+        type: choice
+        default: all
+        options:
+          - all
+          - backend
+          - frontend
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-backend:
+    name: Deploy Backend (Railway)
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.target == 'all' || inputs.target == 'backend')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    environment:
+      name: backend-production
+      url: ${{ vars.APP_PUBLIC_URL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli@latest
+
+      - name: Generate Railway environment file
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL }}
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+          GOOGLE_CALLBACK_URL: ${{ vars.GOOGLE_CALLBACK_URL }}
+          GHN_API_URL: ${{ vars.GHN_API_URL }}
+          GHN_SHOP_ID: ${{ vars.GHN_SHOP_ID }}
+          GHN_CLIENT_ID: ${{ vars.GHN_CLIENT_ID }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          SMTP_FROM: ${{ vars.SMTP_FROM }}
+          CHATBOT_GEMINI_MODEL: ${{ vars.CHATBOT_GEMINI_MODEL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
+          PAYOS_CLIENT_ID: ${{ secrets.PAYOS_CLIENT_ID }}
+          PAYOS_API_KEY: ${{ secrets.PAYOS_API_KEY }}
+          PAYOS_CHECKSUM_KEY: ${{ secrets.PAYOS_CHECKSUM_KEY }}
+          GHN_TOKEN: ${{ secrets.GHN_TOKEN }}
+          GHN_WEBHOOK_SECRET: ${{ secrets.GHN_WEBHOOK_SECRET }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const requiredDeployVars = ["RAILWAY_API_TOKEN", "RAILWAY_PROJECT_ID", "RAILWAY_SERVICE", "APP_PUBLIC_URL"];
+          const missing = requiredDeployVars.filter((k) => !process.env[k] || !process.env[k].trim());
+          if (missing.length > 0) {
+            console.error("Missing required deployment configuration:", missing.join(", "));
+            process.exit(1);
+          }
+          const entries = [
+            ["NODE_ENV", "production"],
+            ["APP_ENV", "production"],
+            ["SWAGGER_ENABLED", "false"],
+            ["JWT_EXPIRES_IN", "15m"],
+            ["REFRESH_TOKEN_EXPIRES_IN", "30d"],
+            ["PAYMENT_PROVIDER", "payos"],
+            ["SHIPPING_PROVIDER", "ghn"],
+            ["STORAGE_PROVIDER", "cloudinary"],
+            ["MAIL_PROVIDER", "smtp"],
+            ["CHATBOT_AI_ENABLED", "true"],
+            ["DATABASE_URL", "postgresql://railway-managed:railway-managed@localhost:5432/railway"],
+          ];
+          const envKeys = [
+            "APP_PUBLIC_URL",
+            "FRONTEND_URL",
+            "CORS_ORIGINS",
+            "GOOGLE_CALLBACK_URL",
+            "GHN_API_URL",
+            "GHN_SHOP_ID",
+            "GHN_CLIENT_ID",
+            "SMTP_HOST",
+            "SMTP_PORT",
+            "SMTP_USER",
+            "SMTP_FROM",
+            "CHATBOT_GEMINI_MODEL",
+            "JWT_SECRET",
+            "REFRESH_TOKEN_SECRET",
+            "PAYOS_CLIENT_ID",
+            "PAYOS_API_KEY",
+            "PAYOS_CHECKSUM_KEY",
+            "GHN_TOKEN",
+            "GHN_WEBHOOK_SECRET",
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET",
+            "SMTP_PASS",
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "GEMINI_API_KEY",
+          ];
+          for (const key of envKeys) {
+            const val = process.env[key];
+            if (val !== undefined && val.trim() !== "") {
+              entries.push([key, val]);
+            }
+          }
+          const content = entries.map(([k, v]) => `${k}=${JSON.stringify(v)}`).join("\n") + "\n";
+          fs.writeFileSync(".env.railway", content, "utf8");
+          '
+
+      - name: Validate and sync Railway environment variables
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: node infra/scripts/sync-railway-env.mjs --env-file .env.railway --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE" --apply --skip-deploys
+
+      - name: Remove temporary environment file
+        if: always()
+        run: rm -f .env.railway
+
+      - name: Deploy Backend to Railway
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: railway up --project "$RAILWAY_PROJECT_ID" --environment production --service "$RAILWAY_SERVICE" --ci
+
+      - name: Verify Backend readiness probe
+        env:
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL }}
+        run: |
+          HEALTH_URL="${APP_PUBLIC_URL%/}/api/v1/health/ready"
+          for i in $(seq 1 12); do
+            echo "Checking readiness probe ($i/12): $HEALTH_URL"
+            if curl -fsS "$HEALTH_URL" >/dev/null; then
+              echo "Backend readiness probe succeeded."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Backend readiness probe failed after 12 attempts."
+          exit 1
+
+  deploy-frontend:
+    name: Deploy Frontend (Vercel)
+    needs: [deploy-backend]
+    runs-on: ubuntu-latest
+    if: >-
+      (!failure() && !cancelled()) &&
+      (
+        (github.event_name == 'workflow_dispatch' && inputs.target == 'frontend') ||
+        (needs.deploy-backend.result == 'success' && (
+          (github.event_name == 'workflow_dispatch' && inputs.target == 'all') ||
+          (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        ))
+      )
+    environment:
+      name: frontend-production
+      url: ${{ steps.vercel_deploy.outputs.url || vars.FRONTEND_URL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel production settings
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Missing required Vercel secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID)."
+            exit 1
+          fi
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build Frontend production bundle
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy Frontend to Vercel
+        id: vercel_deploy
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1 | tr -d '\r')
+          echo "Vercel deployment URL: $DEPLOY_URL"
+          if [[ "$DEPLOY_URL" != https://* ]]; then
+            echo "Unexpected Vercel deployment URL: $DEPLOY_URL"
+            exit 1
+          fi
+          echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"

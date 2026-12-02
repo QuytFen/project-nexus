@@ -1,13 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import PagePlaceholder from '../../components/PagePlaceholder';
+import LegalPageShell from '../../components/legal/LegalPageShell';
 
 export default function TermsPage() {
-  const { t } = useTranslation('guest');
-  return (
-    <PagePlaceholder
-      area="Guest"
-      title={t('staticPages.termsTitle')}
-      description={t('staticPages.termsDesc')}
-    />
-  );
+  return <LegalPageShell docType="terms" />;
 }

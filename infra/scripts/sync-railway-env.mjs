@@ -39,24 +39,44 @@ function loadEnvSchemaModule() {
 function parseArgs(argv) {
   let envFile = '.env';
   let apply = false;
+  let skipDeploys = false;
   let service;
+  let project;
+  let environment;
+  const valueFlags = {
+    '--env-file': (val) => {
+      envFile = val;
+    },
+    '--service': (val) => {
+      service = val;
+    },
+    '--project': (val) => {
+      project = val;
+    },
+    '--environment': (val) => {
+      environment = val;
+    },
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--apply') {
       apply = true;
-    } else if (arg === '--env-file' && argv[i + 1]) {
-      envFile = argv[i + 1];
+    } else if (arg === '--skip-deploys') {
+      skipDeploys = true;
+    } else if (arg in valueFlags && argv[i + 1]) {
+      valueFlags[arg](argv[i + 1]);
       i += 1;
-    } else if (arg.startsWith('--env-file=')) {
-      envFile = arg.slice('--env-file='.length);
-    } else if (arg === '--service' && argv[i + 1]) {
-      service = argv[i + 1];
-      i += 1;
-    } else if (arg.startsWith('--service=')) {
-      service = arg.slice('--service='.length);
+    } else {
+      const eqIdx = arg.indexOf('=');
+      if (eqIdx > 0) {
+        const flag = arg.slice(0, eqIdx);
+        if (flag in valueFlags) {
+          valueFlags[flag](arg.slice(eqIdx + 1));
+        }
+      }
     }
   }
-  return { envFile, apply, service };
+  return { envFile, apply, skipDeploys, service, project, environment };
 }
 
 function maskValue(key, value) {
@@ -91,7 +111,9 @@ function resolveRailwayExecutable() {
 }
 
 function main() {
-  const { envFile, apply, service } = parseArgs(process.argv.slice(2));
+  const { envFile, apply, skipDeploys, service, project, environment } = parseArgs(
+    process.argv.slice(2),
+  );
   const resolvedPath = path.isAbsolute(envFile) ? envFile : path.resolve(repoRoot, envFile);
   if (!existsSync(resolvedPath)) {
     throw new Error(`Environment file not found: ${resolvedPath}`);
@@ -106,8 +128,12 @@ function main() {
     return value.trim() !== '';
   });
 
+  let modeLabel = 'DRY-RUN';
+  if (apply) {
+    modeLabel = skipDeploys ? 'APPLY --skip-deploys' : 'APPLY';
+  }
   console.info(
-    `[sync-railway-env] Validated ${path.relative(repoRoot, resolvedPath) || envFile} (${apply ? 'APPLY' : 'DRY-RUN'}).`,
+    `[sync-railway-env] Validated ${path.relative(repoRoot, resolvedPath) || envFile} (${modeLabel}).`,
   );
   console.info(
     `[sync-railway-env] Excluded local-only keys: ${[...EXCLUDED_KEYS].filter((k) => k in rawValues).join(', ') || 'none'}.`,
@@ -131,8 +157,17 @@ function main() {
 
   const railwayBin = resolveRailwayExecutable();
   const args = ['variables'];
+  if (project) {
+    args.push('--project', project);
+  }
+  if (environment) {
+    args.push('--environment', environment);
+  }
   if (service) {
     args.push('--service', service);
+  }
+  if (skipDeploys) {
+    args.push('--skip-deploys');
   }
   for (const [key, value] of entriesToSync) {
     args.push('--set', `${key}=${value}`);

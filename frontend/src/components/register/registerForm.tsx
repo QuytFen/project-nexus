@@ -11,6 +11,8 @@ import {
   RectangleEllipsis,
   UserRound,
 } from 'lucide-react';
+import type { LegalDocType } from '../legal/LegalDocumentView';
+import RegisterLegalModal from './RegisterLegalModal';
 
 type RegistrationField =
   'fullName' | 'email' | 'password' | 'confirmPassword' | 'code' | 'agreement';
@@ -101,6 +103,7 @@ export default function RegisterForm() {
   const [failed, setFailed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [agreement, setAgreement] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<LegalDocType | null>(null);
   const [resendAt, setResendAt] = useState(0);
   const [resendSeconds, setResendSeconds] = useState(0);
   const requestInFlight = useRef(false);
@@ -515,13 +518,38 @@ export default function RegisterForm() {
             required
             className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           />
-          <label className="[&_a]:text-blue-600 [&_a:hover]:underline" htmlFor="register-agreement">
-            {t('registerForm.agreementPrefix')} <a href="/terms">{t('registerForm.termsLink')}</a>{' '}
-            {t('registerForm.agreementAnd')} <a href="/privacy">{t('registerForm.privacyLink')}</a>{' '}
+          <label className="text-slate-600" htmlFor="register-agreement">
+            {t('registerForm.agreementPrefix')}{' '}
+            <button
+              type="button"
+              onClick={() => setLegalModalTab('terms')}
+              className="cursor-pointer font-medium text-blue-600 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              {t('registerForm.termsLink')}
+            </button>{' '}
+            {t('registerForm.agreementAnd')}{' '}
+            <button
+              type="button"
+              onClick={() => setLegalModalTab('privacy')}
+              className="cursor-pointer font-medium text-blue-600 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              {t('registerForm.privacyLink')}
+            </button>{' '}
             {t('registerForm.agreementSuffix')}
           </label>
         </div>
         <FieldError field="agreement" errors={fieldErrors} />
+
+        <RegisterLegalModal
+          activeTab={legalModalTab}
+          onTabChange={setLegalModalTab}
+          onClose={() => setLegalModalTab(null)}
+          onAgree={() => {
+            setAgreement(true);
+            clearFieldError('agreement');
+            setLegalModalTab(null);
+          }}
+        />
 
         {feedback && (
           <p

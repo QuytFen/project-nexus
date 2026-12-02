@@ -265,3 +265,21 @@ Terminate conflicting background processes or run `docker compose -f infra/docke
 
 Root Cause: Password mismatch between `.env` and an existing persistent PostgreSQL volume.
 Resolution: Run `npm run docker:clean` to purge the mismatched volume, then restart via `npm run docker:infra`.
+
+---
+
+## 8. Automated Production Deployment (GitHub Actions CD)
+
+Production deployments are orchestrated by `.github/workflows/deploy.yml`, which runs automatically after the `CI` workflow succeeds on `main` and also supports manual `workflow_dispatch` runs for `all`, `backend`, or `frontend`.
+
+Configure the `backend-production` (Railway) and `frontend-production` (Vercel) GitHub Environments in repository settings so every release is tracked in the GitHub Deployments tab:
+
+- The `backend-production` environment requires `RAILWAY_SERVICE`, `APP_PUBLIC_URL`, `FRONTEND_URL`, `CORS_ORIGINS`, `GOOGLE_CALLBACK_URL`, `GHN_API_URL`, `GHN_SHOP_ID`, `GHN_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM`, and `CHATBOT_GEMINI_MODEL` as Variables, plus `RAILWAY_TOKEN`, `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, and enabled provider credentials (`PAYOS_*`, `GHN_TOKEN`, `GHN_WEBHOOK_SECRET`, `CLOUDINARY_*`, `SMTP_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GEMINI_API_KEY`) as Secrets. Production builds run with `APP_ENV=production` and `SWAGGER_ENABLED=false`.
+- The `frontend-production` environment requires `VITE_API_URL` and `FRONTEND_URL` as Variables, plus `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` as Secrets.
+- Disable direct Git auto-deploy on the Railway Backend service and Vercel Frontend project when using GitHub Actions CD to avoid duplicate deployments.
+
+To validate and push a local env file to Railway without triggering an extra deploy during variable updates, run:
+
+```bash
+node infra/scripts/sync-railway-env.mjs --env-file .env.production --service <service-name> --apply --skip-deploys
+```

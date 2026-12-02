@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Role } from '@nexus/contracts';
 import {
   Store,
-  Smartphone,
   Globe,
   MessageSquare,
   Bell,
@@ -190,7 +189,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   const [showNotifMenu, setShowNotifMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showAppQrModal, setShowAppQrModal] = useState(false);
 
   const [selectedFloorKey, setSelectedFloorKey] = useState<
     'all' | 'liveAuction' | 'buyNow' | 'tech' | 'collectibles'
@@ -306,46 +304,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               </span>
               <span className="lg:hidden">{t('header.sellerShort')}</span>
             </button>
-
-            <span className="text-xs text-slate-300">|</span>
-
-            <div
-              className="relative inline-flex cursor-pointer items-center gap-1 sm:gap-1.5 rounded-md px-1 sm:px-1.5 py-1 font-medium transition-colors hover:bg-orange-50 hover:text-[#f24e1e] whitespace-nowrap"
-              onMouseEnter={() => setShowAppQrModal(true)}
-              onMouseLeave={() => setShowAppQrModal(false)}
-            >
-              <Smartphone size={14} className="shrink-0" />
-              <span className="hidden lg:inline">{t('header.downloadApp')}</span>
-              <span className="lg:hidden">{t('header.downloadAppShort')}</span>
-
-              {showAppQrModal && (
-                <div className="absolute left-0 top-full z-[1010] mt-2">
-                  <div className="animate-home-popover-enter motion-reduce:animate-none w-[200px] rounded-[10px] border border-slate-200 bg-white p-3.5 text-center shadow-[0_16px_40px_rgb(20_34_62_/_14%)]">
-                    <div className="mx-auto flex h-[130px] w-[130px] items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-100">
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="h-10 w-10 rounded bg-[#1c3973]" />
-                        <div className="h-10 w-10 rounded bg-[#1c3973]" />
-                        <div className="h-10 w-10 rounded bg-[#1c3973]" />
-                      </div>
-                    </div>
-
-                    <p className="my-2 text-[11px] text-slate-500">
-                      {t('header.scanQrToDownload')}
-                    </p>
-
-                    <div className="flex justify-center gap-1.5">
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-white">
-                        App Store
-                      </span>
-
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-white">
-                        Google Play
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
 
             <span className="text-xs text-slate-300">|</span>
 
